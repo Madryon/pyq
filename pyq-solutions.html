@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSc Informatics Sem I – PYQ Solutions</title>
+<style>
+:root{
+  --bg:#f5f6f9;--surface:#ffffff;--ink:#161a22;--muted:#5a6372;--line:#dce0e7;--code:#eef0f5;
+  --accent:#4a5af5;
+  --accent-soft:color-mix(in srgb,var(--accent) 10%,var(--surface));
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1117;--surface:#161a23;--ink:#e7eaf0;--muted:#96a0b0;--line:#283040;--code:#0b0e14;}
+}
+body[data-s="ai"]{--accent:#5566ff}
+body[data-s="ds"]{--accent:#12a08b}
+body[data-s="dsi"]{--accent:#8a5cf6}
+body[data-s="ux"]{--accent:#e0457b}
+mark.imp{background:color-mix(in srgb,#ffc400 50%,transparent);color:inherit;padding:0 3px;border-radius:3px}
+.star{color:#e0a800;font-weight:700}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:3px solid var(--accent);display:flex;gap:14px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+header.top a.home{font-weight:700;text-decoration:none;color:var(--ink)}
+header.top .crumb{color:var(--muted);font-size:.95rem}
+header.top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header.top nav a{padding:4px 12px;border-radius:999px;text-decoration:none;font-size:.9rem;border:1px solid var(--line);color:var(--ink)}
+header.top nav a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+.page{display:none}.page.on{display:block}
+
+/* home */
+.home h1{font-size:2rem;margin:.2em 0 .1em}
+.home p.lead{color:var(--muted);margin:0 0 28px;max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{display:block;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:6px;padding:20px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--c)}
+.card h2{margin:0 0 4px;font-size:1.3rem}
+.card .code{color:var(--c);font-weight:700;font-size:.9rem}
+.card ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:.93rem}
+
+/* subject page */
+.subhead h1{margin:0;font-size:1.7rem}
+.subhead p{margin:.2em 0 0;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin:18px 0 0;flex-wrap:wrap}
+.tabs button{font:inherit;cursor:pointer;padding:8px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px 6px 0 0}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.paper{display:none;border-top:2px solid var(--accent);padding-top:18px}
+.paper.on{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px}
+@media (max-width:860px){.paper.on{display:block}.toc{position:static!important;margin-bottom:18px}}
+.toc{position:sticky;top:64px;align-self:start;font-size:.9rem;max-height:calc(100vh - 90px);overflow:auto}
+.toc strong{display:block;margin-bottom:6px}
+.toc a{display:block;padding:4px 8px;border-left:3px solid var(--line);color:var(--muted);text-decoration:none;cursor:pointer}
+.toc a:hover{border-left-color:var(--accent);color:var(--ink)}
+.meta{background:var(--accent-soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:4px;font-size:.92rem;margin-bottom:18px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:6px;margin-bottom:18px;scroll-margin-top:70px}
+.q>h3{margin:0;padding:12px 16px;font-size:1.05rem;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline}
+.q>h3 .no{background:var(--accent);color:#fff;border-radius:4px;padding:0 8px;font-size:.88rem;white-space:nowrap}
+.q>h3 .mk{margin-left:auto;color:var(--muted);font-weight:400;font-size:.85rem;white-space:nowrap}
+.qt{margin:0;padding:12px 16px;background:var(--accent-soft);font-size:.95rem;border-bottom:1px solid var(--line)}
+.qt em{color:var(--muted)}
+.ans{padding:14px 16px}
+.ans h4{margin:16px 0 6px;font-size:1rem;color:var(--accent)}
+.ans h4:first-child{margin-top:0}
+.ans p{margin:.5em 0}
+.ans ul,.ans ol{margin:.4em 0 .6em;padding-left:22px}
+.ans li{margin:.2em 0}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.93rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow:auto;font:.86rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:10px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:3px}
+pre .cp{position:absolute;top:6px;right:6px;font:.75rem system-ui;padding:2px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:4px;cursor:pointer}
+.eq{background:var(--code);padding:8px 12px;border-radius:4px;margin:8px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;overflow-x:auto}
+.ok{background:var(--accent-soft);border:1px solid var(--accent);border-radius:4px;padding:6px 12px;margin:10px 0;font-weight:600}
+.note{color:var(--muted);font-size:.88rem}
+svg.diagram{width:100%;max-width:560px;height:auto;color:var(--ink);display:block;margin:10px 0}
+svg.diagram rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+svg.diagram text{fill:currentColor;font:14px system-ui,sans-serif}
+svg.diagram path{fill:none;stroke:currentColor;stroke-width:1.8}
+@media print{header.top,.toc,.tabs,.cp{display:none}.paper{display:block!important}.paper.on{display:block}.q{break-inside:avoid}}
+</style>
+</head>
+<body data-s="home">
+
+<header class="top">
+  <a class="home" href="#">PYQ Solutions</a>
+  <span class="crumb" id="crumb">MSc Informatics · Sem I · 2025</span>
+  <nav>
+    <a href="#ai" data-nav="ai">AI</a>
+    <a href="#ds" data-nav="ds">DS &amp; BDA</a>
+    <a href="#dsi" data-nav="dsi">Intro to DS</a>
+    <a href="#ux" data-nav="ux">UI/UX</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<section class="page home on" id="page-home">
+  <h1>Previous-year paper solutions</h1>
+  <p class="lead">M.Sc. (Informatics), Semester I, 2025. Pick a subject: each opens on its own page and shows solutions for that subject only.</p>
+  <div class="cards">
+    <a class="card" href="#ai" style="--c:#5566ff">
+      <span class="code">ITC101</span>
+      <h2>Artificial Intelligence: Principles and Techniques</h2>
+      <ul><li>Mid-Sem (30 marks)</li><li>End-Sem (75 marks)</li></ul>
+    </a>
+    <a class="card" href="#ds" style="--c:#12a08b">
+      <span class="code">ITC103</span>
+      <h2>Data Science &amp; Big Data Analytics</h2>
+      <ul><li>End-Sem (75 marks)</li></ul>
+    </a>
+    <a class="card" href="#dsi" style="--c:#8a5cf6">
+      <span class="code">Syllabus notes</span>
+      <h2>Introduction to Data Science</h2>
+      <ul><li>Unit I to III, with important points marked</li></ul>
+    </a>
+    <a class="card" href="#ux" style="--c:#e0457b">
+      <span class="code">Syllabus notes</span>
+      <h2>UI/UX Design</h2>
+      <ul><li>Unit I to V, with viva answers</li></ul>
+    </a>
+  </div>
+  <p class="note" style="margin-top:28px"><mark class="imp">Highlighted text</mark> = important for the exam, read these first. Source: the two PDFs in the shared Drive folder (“Sem 1 – AI” and “Sem 1 – DS &amp; BDA”). Both are scans, so some question wording was read from noisy text; where it was unclear the question is reconstructed and marked. Check against your original paper.</p>
+</section>
+
+<!-- ============ AI ============ -->
+<section class="page" id="page-ai">
+  <div class="subhead">
+    <h1>Artificial Intelligence: Principles and Techniques</h1>
+    <p>ITC101 · M.Sc. (Informatics) Sem I · 2025</p>
+  </div>
+  <div class="tabs" data-tabs>
+    <button class="on" data-p="ai-mid">Mid-Sem · 30 marks</button>
+    <button data-p="ai-end">End-Sem · 75 marks</button>
+  </div>
+
+  <!-- AI MID -->
+  <div class="paper on" id="ai-mid">
+    <aside class="toc"></aside>
+    <div class="body">
+      <div class="meta">Time 1 hour · Max marks 30 · Attempt any 5 questions · Each question 6 marks.</div>
+
+      <div class="q">
+        <h3><span class="no">Q1</span> Rationality across two disciplines <span class="mk">6 marks</span></h3>
+        <p class="qt">AI draws from philosophy, mathematics, economics, neuroscience and psychology. Choose two of these and discuss how their conceptualizations of rationality differ. How do these differences influence the design of AI systems? <em>(wording partly reconstructed)</em></p>
+        <div class="ans">
+          <h4>Chosen: Economics and Psychology</h4>
+          <table>
+            <tr><th></th><th>Economics</th><th>Psychology</th></tr>
+            <tr><td>Meaning of rationality</td><td>Choosing the action that maximizes expected utility given beliefs and preferences</td><td>Reasoning as people actually do it: limited by memory, attention, time and emotion (bounded rationality)</td></tr>
+            <tr><td>Nature</td><td>Normative: how one <em>should</em> decide</td><td>Descriptive: how people <em>do</em> decide</td></tr>
+            <tr><td>Key ideas</td><td>Utility theory, decision theory, game theory, Pareto optimality</td><td>Heuristics, cognitive biases, satisficing (Simon), prospect theory</td></tr>
+            <tr><td>Agent assumed</td><td>Has consistent preferences and computes the best choice</td><td>Uses shortcuts; often good enough, sometimes biased</td></tr>
+          </table>
+          <h4>Influence on AI design</h4>
+          <ul>
+            <li><b>Economics</b> leads to utility-based and rational agents: a performance measure/reward function, expected-utility maximization, MDPs, reinforcement learning, game-theoretic multi-agent systems.</li>
+            <li><b>Psychology</b> leads to bounded, heuristic designs: heuristic search, anytime algorithms and satisficing under limited compute; cognitive architectures (SOAR, ACT-R) that mimic human thinking; human-aware interfaces that predict human bias and explain decisions.</li>
+            <li><b>Together:</b> real AI systems aim for <em>bounded rationality</em>: the best action achievable within computational limits, while modelling how humans (who are not perfectly rational) will react.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q2</span> Vacuum world on a 3×3 grid <span class="mk">6 marks</span></h3>
+        <p class="qt">Given a vacuum-cleaner world on a 3×3 grid where each square is clean or dirty, formally define the state space, actions, goal and path cost, and estimate the complexity (size) of the state space. <em>(wording partly reconstructed)</em></p>
+        <div class="ans">
+          <h4>Formal problem definition</h4>
+          <ul>
+            <li><b>State:</b> (agent location, dirt status of all 9 squares). Location is one of 9 squares; each square is Clean or Dirty.</li>
+            <li><b>Initial state:</b> any state, e.g. agent at the top-left square with all squares dirty.</li>
+            <li><b>Actions:</b> Left, Right, Up, Down, Suck (and optionally NoOp). Moving into a wall leaves the state unchanged.</li>
+            <li><b>Transition model:</b> a move changes only the agent location; Suck makes the current square clean.</li>
+            <li><b>Goal test:</b> all 9 squares are clean (agent may be anywhere).</li>
+            <li><b>Path cost:</b> 1 per action, so cost = number of actions.</li>
+          </ul>
+          <h4>State-space size</h4>
+          <div class="eq">|S| = 9 (locations) × 2^9 (dirt patterns) = 9 × 512 = 4608 states</div>
+          <p>In general an n×n world has n² · 2^(n²) states, which grows exponentially. Branching factor is at most 5. From a corner with every square dirty, the optimal solution is 8 moves (a snake path) + 9 Suck actions = <b>17</b>.</p>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q3</span> UCS vs A* <span class="mk">6 marks</span></h3>
+        <p class="qt">Compare Uniform Cost Search (UCS) and A* in terms of completeness, optimality and efficiency.</p>
+        <div class="ans" data-inc="t-ucs"></div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q4</span> Search under nondeterminism and partial observability <span class="mk">6 marks</span></h3>
+        <p class="qt">A robot must navigate a maze where doors open only 50% of the time and sensors may fail. Describe how the search problem is reformulated compared with classical deterministic search (belief states) and how the solution plans differ in the two cases. <em>(wording partly reconstructed)</em></p>
+        <div class="ans">
+          <h4>Classical (deterministic, fully observable)</h4>
+          <p>Each action has one outcome and the robot always knows its state. The search tree is over single states and the solution is a <b>fixed sequence of actions</b>, e.g. [Forward, Turn, Open door, Forward].</p>
+          <h4>Reformulation under uncertainty</h4>
+          <ul>
+            <li><b>Belief states:</b> with partial observability the agent does not know the exact state, so it searches over <em>sets of possible states</em>. The initial belief state is all positions the robot might be in.</li>
+            <li><b>Prediction:</b> after action a, b′ = ∪ RESULTS(s, a) over all s in b. For a door that opens only half the time, “Open door” has two outcomes: door open or door still closed.</li>
+            <li><b>Observation update:</b> a percept filters b′ to the states consistent with it.</li>
+            <li><b>Search structure:</b> an <b>AND–OR tree</b>. OR nodes are the agent’s choices; AND nodes are the environment’s possible outcomes, and a plan must handle all of them.</li>
+            <li><b>Goal test:</b> every state in the belief state satisfies the goal.</li>
+          </ul>
+          <h4>Plans differ</h4>
+          <table>
+            <tr><th></th><th>Deterministic</th><th>Nondeterministic / partial observability</th></tr>
+            <tr><td>Search space</td><td>Physical states</td><td>Belief states (sets of states)</td></tr>
+            <tr><td>Solution</td><td>Sequence of actions</td><td>Contingency plan with if-then-else branches, possibly loops</td></tr>
+            <tr><td>Example</td><td>[Open, Forward]</td><td>[Open; if door open → Forward, else → retry Open]</td></tr>
+            <tr><td>Cost</td><td>Lower</td><td>Much higher: belief space is up to 2^N</td></tr>
+          </table>
+          <p>For the 50% door, a plan “repeat Open until the door is open, then go forward” is a cyclic plan that eventually succeeds with probability 1.</p>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q5</span> Degrees of separation with BFS <span class="mk">6 marks</span></h3>
+        <p class="qt">A social network can be represented as a graph where each user is a node and each friendship an edge. Explain how Breadth-First Search can find the shortest connection (degrees of separation) between two users.</p>
+        <div class="ans">
+          <h4>Model</h4>
+          <p>G = (V, E): V = users, E = friendships (undirected, unweighted). Degrees of separation between A and B = number of edges on the shortest A–B path.</p>
+          <h4>Algorithm</h4>
+          <pre><code>BFS(G, A, B):
+    queue = [A];  visited = {A};  parent = {A: None}
+    while queue not empty:
+        u = queue.pop_front()
+        if u == B: break
+        for each friend v of u:
+            if v not in visited:
+                visited.add(v); parent[v] = u; queue.push_back(v)
+    follow parent[] from B back to A to read the path
+    degrees of separation = number of edges in that path</code></pre>
+          <h4>Why it gives the shortest path</h4>
+          <p>BFS explores level by level: all friends (distance 1), then friends of friends (distance 2), and so on. The first time B is reached is on the lowest possible level, so the path has the fewest edges. This holds for unweighted graphs.</p>
+          <h4>Example</h4>
+          <p>Edges: A–B, A–C, B–D, C–D, D–E. From A: level 1 = {B, C}, level 2 = {D}, level 3 = {E}. Shortest path A → B → D → E, so <b>3 degrees</b> of separation.</p>
+          <p>Complexity: O(V + E) time and O(V) space. On huge networks, bidirectional BFS (from both users, meeting in the middle) is much faster.</p>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q6</span> Hill climbing on f(x) = −x² + 6x + 2 <span class="mk">6 marks</span></h3>
+        <p class="qt">Use the hill climbing algorithm to find the value of x that approximately maximizes f(x) = −x² + 6x + 2. Start at x = 0 with step size 1.</p>
+        <div class="ans">
+          <table>
+            <tr><th>Current x</th><th>f(x)</th><th>Neighbours (x−1, x+1)</th><th>Move</th></tr>
+            <tr><td>0</td><td>2</td><td>f(−1) = −5, f(1) = 7</td><td>to x = 1 (7 &gt; 2)</td></tr>
+            <tr><td>1</td><td>7</td><td>f(0) = 2, f(2) = 10</td><td>to x = 2 (10 &gt; 7)</td></tr>
+            <tr><td>2</td><td>10</td><td>f(1) = 7, f(3) = 11</td><td>to x = 3 (11 &gt; 10)</td></tr>
+            <tr><td>3</td><td>11</td><td>f(2) = 10, f(4) = 10</td><td>no better neighbour: stop</td></tr>
+          </table>
+          <div class="ok">Result: x = 3, f(3) = 11</div>
+          <p>Check: f′(x) = −2x + 6 = 0 gives x = 3, so this is the true global maximum. Since f is concave there is no local maximum other than the global one, so hill climbing succeeds.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI END -->
+  <div class="paper" id="ai-end">
+    <aside class="toc"></aside>
+    <div class="body">
+      <div class="meta">Time 3 hours · Max marks 75 · Attempt any 5 questions · All questions carry equal marks (15). Question numbering is reconstructed from the scan.</div>
+
+      <div class="q">
+        <h3><span class="no">Q1</span> AI, rational agents and foundations <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) Define Artificial Intelligence and intelligent agents in your own words. Explain how AI systems demonstrate rational behaviour in contrast to human behaviour, with real-world examples. (b) Name any four disciplines that contributed to the foundation of AI and briefly describe their contributions.</p>
+        <div class="ans">
+          <h4>(a) Definitions</h4>
+          <p><b>Artificial Intelligence:</b> the study and building of machines or software that perceive their environment and take actions to achieve goals, doing tasks that normally need human intelligence (learning, reasoning, perception, language, planning).</p>
+          <p><b>Intelligent agent:</b> anything that perceives its environment through <em>sensors</em> and acts on it through <em>actuators</em>, choosing actions to maximize a performance measure. Agent = architecture + program: percept sequence → action.</p>
+          <h4>Rational vs human behaviour</h4>
+          <p>A <b>rational agent</b> picks, for every percept sequence, the action expected to maximize its performance measure given its knowledge. Rationality means “doing the right thing”, not being omniscient or human-like.</p>
+          <table>
+            <tr><th></th><th>Rational behaviour</th><th>Human behaviour</th></tr>
+            <tr><td>Aim</td><td>Best outcome for a defined goal</td><td>What people typically do</td></tr>
+            <tr><td>Consistency</td><td>Consistent, optimizes the measure</td><td>Influenced by emotion, bias, fatigue</td></tr>
+            <tr><td>Evaluated by</td><td>Performance measure</td><td>Resemblance to humans (Turing test)</td></tr>
+            <tr><td>Examples</td><td>Chess engine picks the highest-value move; route planner picks the minimum-time path; spam filter</td><td>Panic buying, choosing a familiar but worse route; a chatbot imitating human conversation</td></tr>
+          </table>
+          <p>AI systems demonstrate rationality by optimizing explicit objectives (a self-driving car minimizing risk and travel time, a recommender maximizing expected engagement). Real systems are only <em>boundedly</em> rational because computation and time are limited.</p>
+          <h4>(b) Foundational disciplines (any four)</h4>
+          <ul>
+            <li><b>Philosophy:</b> formal logic, rules for valid reasoning, the mind–body question, theories of knowledge and rationality.</li>
+            <li><b>Mathematics:</b> logic, computability and algorithms, probability and statistics; the tools for formal reasoning and learning.</li>
+            <li><b>Economics:</b> utility theory, decision theory and game theory; basis for rational agents, MDPs and multi-agent systems.</li>
+            <li><b>Neuroscience:</b> how the brain processes information; inspired artificial neural networks and deep learning.</li>
+            <li><b>Psychology / Cognitive science:</b> models of perception, memory, learning and problem solving; cognitive architectures.</li>
+            <li><b>Computer engineering, control theory, linguistics</b> also contributed: hardware, feedback and optimal control, and natural language processing.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q2</span> History of AI, autonomy and PEAS <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) Describe the phases of AI development: (i) early enthusiasm (1950s–60s), (ii) the “AI winter”, (iii) the machine learning revolution (1990s–present). What factors triggered each phase? (b) What is autonomy in intelligent agents? Explain the PEAS framework in detail. Why is PEAS important? Design a PEAS description for autonomous drone delivery.</p>
+        <div class="ans">
+          <h4>(a) Phases</h4>
+          <table>
+            <tr><th>Phase</th><th>What happened</th><th>Triggers / factors</th></tr>
+            <tr><td>(i) Early enthusiasm, 1950s–60s</td><td>Turing test (1950), Dartmouth workshop (1956) coined “AI”, Logic Theorist, General Problem Solver, Lisp, perceptron (1958), ELIZA</td><td>Arrival of digital computers; Turing, von Neumann, cybernetics and McCulloch–Pitts neurons; belief that human thought could be mechanized; generous government (DARPA) funding</td></tr>
+            <tr><td>(ii) AI winter, mid-1970s to early 1990s</td><td>Reduced funding and interest, in two waves (about 1974–80 and 1987–93)</td><td>Unmet promises; combinatorial explosion; weak hardware and little data; Minsky–Papert critique of perceptrons (1969); Lighthill report (1973); expert systems too brittle and costly to maintain; Lisp-machine market collapse</td></tr>
+            <tr><td>(iii) Machine learning revolution, 1990s–present</td><td>Shift from hand-coded rules to learning from data: SVMs, probabilistic models, Deep Blue (1997), deep learning (AlexNet 2012), AlphaGo (2016), transformers and large language models</td><td>Huge datasets from the web; GPUs and cloud compute; improved algorithms (backpropagation revival, deep networks); open-source frameworks; strong industry investment</td></tr>
+          </table>
+          <h4>(b) Autonomy</h4>
+          <p>An agent is <b>autonomous</b> when its behaviour is determined by its own percepts and experience (learning) rather than only by the built-in knowledge of its designer, so it can operate for long periods without human intervention and adapt to new situations.</p>
+          <h4>PEAS framework</h4>
+          <p>PEAS specifies the task environment of an agent: <b>P</b>erformance measure (what counts as success), <b>E</b>nvironment (where it operates), <b>A</b>ctuators (how it acts), <b>S</b>ensors (how it perceives).</p>
+          <p><b>Importance:</b> it is the first step of agent design. It makes the goal explicit (defines “rational”), exposes environment properties (observable? stochastic? dynamic?), and tells us which sensors, actuators and agent type are needed.</p>
+          <h4>PEAS for an autonomous delivery drone</h4>
+          <table>
+            <tr><th>P: Performance</th><td>On-time delivery, correct location, package intact, no collisions or injuries, legal compliance (no-fly zones, altitude limits), battery and cost efficiency</td></tr>
+            <tr><th>E: Environment</th><td>Outdoor airspace, wind and rain, buildings, trees, power lines, birds, other drones, pedestrians, no-fly zones, landing spots, recipient. Partially observable, stochastic, dynamic, continuous, multi-agent</td></tr>
+            <tr><th>A: Actuators</th><td>Rotors/motors and propellers, flight controller, gimbal, package release or winch, landing gear, lights/buzzer, radio/telemetry transmitter</td></tr>
+            <tr><th>S: Sensors</th><td>GPS/GNSS, IMU (gyroscope, accelerometer), barometer/altimeter, cameras, LiDAR/ultrasonic/radar for obstacles, battery sensor, wind sensor, mobile network, recipient app confirmation</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q3</span> State space search and UCS vs A* <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) Consider a state space where the start state is number 1 and each state k has two successors: 2k and 2k+1. (i) Draw the portion of the state space for states 1 to 15. (ii) Suppose the goal state is 11. List the order in which nodes will be visited for breadth-first search, depth-limited search with limit 3, and iterative deepening search. (iii) How well would bidirectional search work on this problem? What is the branching factor in each direction? (b) Compare UCS and A* in terms of completeness, optimality and efficiency.</p>
+        <div class="ans">
+          <h4>(a)(i) State space for states 1 to 15</h4>
+          <pre><code>1
+├─ 2
+│  ├─ 4
+│  │  ├─ 8
+│  │  └─ 9
+│  └─ 5
+│     ├─ 10
+│     └─ 11   ← goal
+└─ 3
+   ├─ 6
+   │  ├─ 12
+   │  └─ 13
+   └─ 7
+      ├─ 14
+      └─ 15</code></pre>
+          <p>It is a complete binary tree of depth 3; the goal 11 is at depth 3 (path 1 → 2 → 5 → 11).</p>
+          <h4>(ii) Order of visiting (goal = 11)</h4>
+          <table>
+            <tr><th>Algorithm</th><th>Order of nodes visited</th></tr>
+            <tr><td>Breadth-first</td><td>1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11</td></tr>
+            <tr><td>Depth-limited, limit 3 (left child first)</td><td>1, 2, 4, 8, 9, 5, 10, 11</td></tr>
+            <tr><td>Iterative deepening</td><td>
+              limit 0: 1<br>
+              limit 1: 1, 2, 3<br>
+              limit 2: 1, 2, 4, 5, 3, 6, 7<br>
+              limit 3: 1, 2, 4, 8, 9, 5, 10, 11 (goal found)</td></tr>
+          </table>
+          <h4>(iii) Bidirectional search</h4>
+          <p>It works very well. Going <b>forward</b> each state k has 2 successors (branching factor 2). Going <b>backward</b> each state k has exactly one predecessor, ⌊k/2⌋ (branching factor 1). Backward from 11: 11 → 5 → 2 → 1. Forward from 1: level 1 = {2, 3}, level 2 = {4, 5, 6, 7}. The frontiers meet at 5 after only 2 forward levels and 1 backward step, so the path 1, 2, 5, 11 is found with far fewer nodes than one-directional search, and the backward search costs only linear effort.</p>
+          <h4>(b) UCS vs A*</h4>
+          <div data-inc="t-ucs"></div>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q4</span> Hill climbing vs simulated annealing; GA scheduling <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) Describe how hill climbing fails to find the optimal solution in a scheduling problem. Suppose simulated annealing could improve the results. (b) A company operates 5 days a week with 3 shifts per day (Morning, Afternoon, Night). It has 10 employees, and each shift must be assigned exactly one employee. It aims to minimize operational cost and maximize scheduling efficiency. Using the principles of genetic algorithms, design an approach covering: chromosome, fitness function, selection, crossover, mutation, and how successive generations evolve to an optimal or near-optimal solution.</p>
+        <div class="ans">
+          <h4>(a) Why hill climbing fails</h4>
+          <p>Hill climbing moves to the best neighbouring schedule (e.g. swap two employees’ shifts) and stops when no neighbour is better. It gets stuck at:</p>
+          <ul>
+            <li><b>Local maxima:</b> every single swap makes the schedule worse (fixing one clash creates another), so the search stops at a schedule that still violates constraints.</li>
+            <li><b>Plateaus:</b> many swaps give equal cost, so there is no direction to follow.</li>
+            <li><b>Ridges:</b> improvement needs two or more simultaneous changes that single-step moves cannot make.</li>
+          </ul>
+          <p>It also depends heavily on the random starting schedule and never moves downhill to escape.</p>
+          <h4>How simulated annealing helps</h4>
+          <p>SA sometimes accepts a <em>worse</em> neighbour with probability e^(ΔE/T), where ΔE &lt; 0 is the worsening of the objective and T is a temperature that falls gradually (cooling schedule). At high T it explores widely and escapes local optima; as T falls it behaves like hill climbing and settles. With slow enough cooling it reaches the global optimum with probability approaching 1, so for scheduling it gives better schedules than plain hill climbing.</p>
+
+          <h4>(b) Genetic algorithm design</h4>
+          <p><b>Encoding.</b> Chromosome of 15 genes (5 days × 3 shifts); each gene is an employee ID (E1 to E10), so every shift has exactly one employee by construction. Example (day by day, Morning | Afternoon | Night):</p>
+          <pre><code>[E3,E5,E2 | E1,E7,E4 | E6,E1,E8 | E9,E2,E10 | E5,E3,E7]</code></pre>
+          <p><b>Initial population:</b> e.g. 50 to 100 random chromosomes.</p>
+          <p><b>Fitness function.</b> Penalize bad schedules and reward good ones:</p>
+          <div class="eq">Fitness = 1 / (1 + 100·(hard violations) + cost + w·(workload imbalance))</div>
+          <ul>
+            <li>Hard constraints: same employee on two shifts of one day; Night followed by next-day Morning (no rest); more than the weekly shift limit.</li>
+            <li>Soft goals: low total cost (e.g. overtime, night premiums), even workload (small variance of shifts per employee), employee preferences.</li>
+          </ul>
+          <p><b>Selection:</b> tournament selection (pick k = 3 at random, keep the fittest) or roulette wheel; <b>elitism</b> copies the best 1 to 2 schedules unchanged into the next generation.</p>
+          <p><b>Crossover</b> (probability about 0.8): one-point crossover at a day boundary. Parent 1 days 1–2 + Parent 2 days 3–5 gives the child:</p>
+          <pre><code>P1: [E3,E5,E2 | E1,E7,E4 | E6,E1,E8 | E9,E2,E10 | E5,E3,E7]
+P2: [E8,E2,E9 | E4,E6,E1 | E3,E7,E5 | E10,E1,E2 | E6,E9,E4]
+C : [E3,E5,E2 | E1,E7,E4 | E3,E7,E5 | E10,E1,E2 | E6,E9,E4]</code></pre>
+          <p>Any child that breaks a hard constraint is repaired or simply scores a low fitness.</p>
+          <p><b>Mutation</b> (small probability, 1 to 5% per gene): replace a gene with a random employee, or swap two genes. It is necessary because it restores genetic diversity lost during selection and crossover, prevents premature convergence to a local optimum, and lets the search reach schedules the current population cannot produce.</p>
+          <p><b>Evolution:</b></p>
+          <ol>
+            <li>Evaluate fitness of the population.</li>
+            <li>Select parents, apply crossover and mutation to create offspring.</li>
+            <li>Form the new generation (offspring + elites).</li>
+            <li>Repeat until a stopping rule is met: zero hard violations with cost below a threshold, a maximum number of generations, or no improvement for N generations.</li>
+          </ol>
+          <p>Average and best fitness rise over generations; the best chromosome in the final population is the optimal or near-optimal schedule.</p>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q5</span> Truth table and first-order logic <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) Use a truth table to determine how many rows make the formula (P ∧ Q) → (P ∨ Q) true. Is it a tautology? (b) Using the vocabulary Occupation(p, o), Customer(p1, p2) [p1 is a customer of p2], Boss(p1, p2) [p1 is a boss of p2], constants Emily, Joe (people) and Surgeon, Lawyer, Doctor, Actor (occupations), write in first-order logic: (i) Emily is either a surgeon or a lawyer. (ii) Joe is an actor, but he also holds another job. (iii) All surgeons are doctors. (iv) Emily has a boss who is a lawyer. (v) There exists a lawyer all of whose customers are doctors.</p>
+        <div class="ans">
+          <h4>(a) Truth table</h4>
+          <table>
+            <tr><th>P</th><th>Q</th><th>P ∧ Q</th><th>P ∨ Q</th><th>(P ∧ Q) → (P ∨ Q)</th></tr>
+            <tr><td>T</td><td>T</td><td>T</td><td>T</td><td><b>T</b></td></tr>
+            <tr><td>T</td><td>F</td><td>F</td><td>T</td><td><b>T</b></td></tr>
+            <tr><td>F</td><td>T</td><td>F</td><td>T</td><td><b>T</b></td></tr>
+            <tr><td>F</td><td>F</td><td>F</td><td>F</td><td><b>T</b></td></tr>
+          </table>
+          <div class="ok">All 4 of 4 rows are true, so the formula is a tautology (valid).</div>
+          <p>Reason: if P ∧ Q is true then P is true, so P ∨ Q is true; if P ∧ Q is false the implication is true anyway.</p>
+          <h4>(b) First-order logic</h4>
+          <ol type="i">
+            <li><code>Occupation(Emily, Surgeon) ∨ Occupation(Emily, Lawyer)</code><br><span class="note">For strict “either…or”, add: ¬(Occupation(Emily, Surgeon) ∧ Occupation(Emily, Lawyer)).</span></li>
+            <li><code>Occupation(Joe, Actor) ∧ ∃o (o ≠ Actor ∧ Occupation(Joe, o))</code></li>
+            <li><code>∀p (Occupation(p, Surgeon) ⇒ Occupation(p, Doctor))</code></li>
+            <li><code>∃b (Boss(b, Emily) ∧ Occupation(b, Lawyer))</code></li>
+            <li><code>∃p (Occupation(p, Lawyer) ∧ ∀c (Customer(c, p) ⇒ Occupation(c, Doctor)))</code></li>
+          </ol>
+          <p class="note">Use ∧ inside ∃ and ⇒ inside ∀ (the usual pattern).</p>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q6</span> Chaining, reinforcement learning, AI ethics <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) Discuss the advantages and limitations of forward chaining and backward chaining in comparison to each other in an intelligent agent. (b) With a neat diagram, explain how reinforcement learning works. Discuss agent, environment, state, action, reward and policy. (c) Discuss the major ethical issues associated with AI. Also explain why addressing them is essential for responsible AI development.</p>
+        <div class="ans">
+          <h4>(a) Forward vs backward chaining</h4>
+          <table>
+            <tr><th></th><th>Forward chaining</th><th>Backward chaining</th></tr>
+            <tr><td>Direction</td><td>Data-driven: start from known facts, fire rules whose premises hold, add conclusions until the goal appears or nothing new can be derived</td><td>Goal-driven: start from the goal/query, find rules that conclude it, make their premises sub-goals, recurse down to known facts</td></tr>
+            <tr><td>Advantages</td><td>Good when facts arrive continuously (monitoring, sensing, control); derives all consequences; natural for reactive agents; for Horn clauses runs in time linear in knowledge-base size</td><td>Focused on the question, so it avoids irrelevant rules; efficient for diagnosis and query answering; often much cheaper than forward chaining for one goal</td></tr>
+            <tr><td>Limitations</td><td>May derive many facts irrelevant to the goal; wasteful with a large knowledge base; no sense of the goal</td><td>Can loop on recursive rules and repeat sub-goals unless tracked; may explore many failing branches; less suited to continuously arriving data</td></tr>
+            <tr><td>Agent use</td><td>Perception to conclusions (alarms, recognition, production systems)</td><td>Question answering, planning, expert-system diagnosis, Prolog</td></tr>
+          </table>
+          <p>Both are sound, and complete for Horn-clause knowledge bases.</p>
+
+          <h4>(b) Reinforcement learning</h4>
+          <svg class="diagram" viewBox="0 0 520 220" role="img" aria-label="Agent and environment loop">
+            <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:currentColor;stroke:none"/></marker></defs>
+            <rect x="170" y="15" width="180" height="60" rx="8"/>
+            <text x="260" y="40" text-anchor="middle" font-weight="700">Agent</text>
+            <text x="260" y="60" text-anchor="middle">policy π(s) → action</text>
+            <rect x="170" y="145" width="180" height="60" rx="8"/>
+            <text x="260" y="170" text-anchor="middle" font-weight="700">Environment</text>
+            <text x="260" y="190" text-anchor="middle">transition + reward</text>
+            <path d="M350 45 H450 V175 H352" marker-end="url(#ah)"/>
+            <text x="458" y="115">action aₜ</text>
+            <path d="M170 175 H70 V45 H168" marker-end="url(#ah)"/>
+            <text x="10" y="112">state sₜ₊₁</text>
+            <text x="10" y="130">reward rₜ₊₁</text>
+          </svg>
+          <p>The agent is not told the right action. It learns by trial and error: it observes the state, acts, receives a reward, and adjusts its behaviour to maximize <b>cumulative (discounted) reward</b>.</p>
+          <ul>
+            <li><b>Agent:</b> the learner and decision maker.</li>
+            <li><b>Environment:</b> everything the agent interacts with; it responds to actions with a new state and a reward.</li>
+            <li><b>State (s):</b> the current situation as seen by the agent.</li>
+            <li><b>Action (a):</b> a choice available to the agent in a state.</li>
+            <li><b>Reward (r):</b> scalar feedback signalling how good the last action was.</li>
+            <li><b>Policy (π):</b> the mapping from states to actions that the agent learns; the optimal policy maximizes expected return.</li>
+          </ul>
+          <p>Loop: observe sₜ → choose aₜ = π(sₜ) → receive rₜ₊₁ and sₜ₊₁ → update. Q-learning update:</p>
+          <div class="eq">Q(s,a) ← Q(s,a) + α [ r + γ · max<sub>a′</sub> Q(s′,a′) − Q(s,a) ]</div>
+          <p>α = learning rate, γ = discount factor. The agent must balance <b>exploration</b> (trying new actions) and <b>exploitation</b> (using what it knows), e.g. with ε-greedy. Examples: game playing, robot navigation, recommendation.</p>
+
+          <h4>(c) Ethical issues in AI</h4>
+          <ul>
+            <li><b>Bias and discrimination:</b> models trained on skewed data produce unfair outcomes in hiring, lending, policing.</li>
+            <li><b>Privacy and surveillance:</b> mass data collection, facial recognition, profiling.</li>
+            <li><b>Transparency and explainability:</b> “black-box” decisions that people cannot understand or contest.</li>
+            <li><b>Accountability and liability:</b> who is responsible when an autonomous system causes harm.</li>
+            <li><b>Safety, security and misuse:</b> adversarial attacks, deepfakes, misinformation, autonomous weapons, cyber-attacks.</li>
+            <li><b>Job displacement and inequality:</b> automation of work and unequal access to AI benefits.</li>
+            <li><b>Intellectual property and environmental cost:</b> training on copyrighted data, high energy use.</li>
+          </ul>
+          <p><b>Why addressing them is essential:</b> to build public trust and acceptance; prevent harm to individuals and groups; ensure fairness and human rights; comply with law (e.g. GDPR, India’s DPDP Act 2023); reduce legal and reputational risk for organizations; and keep humans in control as AI becomes more capable. Principles: fairness, transparency, accountability, privacy, safety, human oversight.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DS & BDA ============ -->
+<section class="page" id="page-ds">
+  <div class="subhead">
+    <h1>Data Science &amp; Big Data Analytics</h1>
+    <p>ITC103 · M.Sc. (Informatics) Sem I · 2025</p>
+  </div>
+  <div class="paper on" id="ds-end">
+    <aside class="toc"></aside>
+    <div class="body">
+      <div class="meta">Time 3 hours · Max marks 75 · Attempt any 5 questions (15 marks each). Question numbering is reconstructed from the scan.</div>
+
+      <div class="q">
+        <h3><span class="no">Q1</span> Short notes <span class="mk">5 × 3 = 15 marks</span></h3>
+        <p class="qt">Write short notes on: (a) P-hacking (b) Bayesian inference (c) Semi-structured data (d) Dispersion (e) Regular expressions.</p>
+        <div class="ans">
+          <h4>(a) P-hacking</h4>
+          <p>Manipulating data, tests or analysis choices (trying many variables, subgroups, transformations, stopping data collection when p dips below 0.05) until a “significant” result appears. It inflates false positives (Type I error) because many tests are run but only the successful one is reported. Example: with 20 independent tests at α = 0.05, P(at least one false positive) = 1 − 0.95²⁰ ≈ 64%. Remedies: pre-registration of hypotheses, multiple-testing corrections (Bonferroni, FDR), hold-out validation, reporting all tests.</p>
+          <h4>(b) Bayesian inference</h4>
+          <p>Updating belief about a parameter or hypothesis as evidence arrives, using Bayes’ theorem:</p>
+          <div class="eq">P(θ | D) = P(D | θ) · P(θ) / P(D)      posterior ∝ likelihood × prior</div>
+          <p>Prior = belief before data, likelihood = how well θ explains the data, posterior = updated belief (it becomes the next prior). Example: a disease with 1% prevalence and a test with 95% sensitivity and 5% false-positive rate gives P(disease | positive) = 0.0095 / (0.0095 + 0.0495) ≈ 16%. Uses: spam filtering, Naive Bayes, A/B testing, medical diagnosis.</p>
+          <h4>(c) Semi-structured data</h4>
+          <p>Data without a rigid table schema but with tags or markers that separate elements and enforce hierarchy, so it is self-describing. Examples: JSON, XML, HTML, YAML, e-mail, NoSQL documents, log files. It sits between structured data (relational tables) and unstructured data (free text, images). It is flexible (fields can vary between records) but needs parsing (e.g. Python <code>json</code>, XML parsers) before analysis.</p>
+          <pre><code>{"name": "Asha", "skills": ["Python", "SQL"], "address": {"city": "Delhi"}}</code></pre>
+          <h4>(d) Dispersion</h4>
+          <p>Measures how spread out data are around a central value. Measures: range (max − min), interquartile range, variance σ² = Σ(x − μ)²/N, standard deviation σ = √variance, coefficient of variation = σ/μ. Example: [10, 10, 10] and [0, 10, 20] both have mean 10 but standard deviations 0 and ≈ 8.16, so the second is far more dispersed. Low dispersion = consistent data; high = variable data.</p>
+          <h4>(e) Regular expressions</h4>
+          <p>A pattern language for searching, matching, extracting and replacing text. Common elements: <code>.</code> any character, <code>^ $</code> start/end, <code>* + ?</code> repetition, <code>[a-z]</code> class, <code>{n,m}</code> counts, <code>|</code> or, <code>( )</code> group, <code>\d \w \s</code> shorthands. In Python the <code>re</code> module gives <code>match, search, findall, sub, split</code>. Uses: data cleaning, validation, information extraction, tokenization.</p>
+          <pre><code>import re
+re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", "mail a@x.com or b.c@y.org")
+# ['a@x.com', 'b.c@y.org']</code></pre>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q2</span> Linear regression, regularization, multiple regression <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) Explain linear regression with an example. What is the difference between L1 and L2 regularization? (5) (b) For the car data (engine size x₁, cylinders x₂, CO₂ emissions y) fit ŷ = b₀ + b₁x₁ + b₂x₂ using rows 0 to 8: (i) calculate b₀, b₁, b₂ (3); (ii) predict CO₂ for row 9 (Engine 2.4 L, 4 cylinders) (1); (iii) interpret b₁ (1). (c) Short notes: sigmoid activation function; Random Forest algorithm (5).</p>
+        <div class="ans">
+          <h4>(a) Linear regression</h4>
+          <p>Models a numeric target as a linear function of inputs, ŷ = b₀ + b₁x, with coefficients chosen to minimize the sum of squared errors (least squares). Example: x = [1,2,3,4,5], y = [2,4,5,4,5].</p>
+          <div class="eq">x̄ = 3, ȳ = 4,  Sxy = Σ(x−x̄)(y−ȳ) = 6,  Sxx = Σ(x−x̄)² = 10<br>b₁ = Sxy/Sxx = 0.6,  b₀ = ȳ − b₁x̄ = 2.2   →   ŷ = 2.2 + 0.6x   (x = 6 gives 5.8)</div>
+          <table>
+            <tr><th></th><th>L1 (Lasso)</th><th>L2 (Ridge)</th></tr>
+            <tr><td>Penalty added to loss</td><td>λ Σ |βⱼ|</td><td>λ Σ βⱼ²</td></tr>
+            <tr><td>Effect on coefficients</td><td>Drives some exactly to 0 (sparse model, built-in feature selection)</td><td>Shrinks all towards 0 but rarely to exactly 0</td></tr>
+            <tr><td>Best when</td><td>Many irrelevant features</td><td>Many correlated features; multicollinearity</td></tr>
+            <tr><td>Solution</td><td>No closed form (non-differentiable at 0)</td><td>Closed form: (XᵀX + λI)⁻¹Xᵀy</td></tr>
+          </table>
+          <p>Both reduce overfitting; Elastic Net combines them.</p>
+
+          <h4>(b) Multiple linear regression</h4>
+          <p class="note">Row 0 engine size is unclear in the scan; it is taken as 2.0 L (this is the standard fuel-consumption dataset). If your paper shows 1.2, see the note at the end.</p>
+          <p>Data (n = 9): x₁ = 2.0, 2.4, 1.5, 3.5, 3.5, 3.5, 3.5, 3.7, 3.7; x₂ = 4, 4, 4, 6, 6, 6, 6, 6, 6; y = 196, 221, 136, 255, 244, 230, 232, 255, 267. Normal equations (XᵀX)b = Xᵀy:</p>
+          <div class="eq">[  9     27.3    48 ] [b₀]   [ 2036  ]<br>[ 27.3   88.39   152] [b₁] = [ 6421.3]<br>[ 48    152     264] [b₂]   [ 11110 ]</div>
+          <p>Solving gives:</p>
+          <div class="ok">(i) b₀ ≈ 177.62,  b₁ ≈ 96.45,  b₂ ≈ −45.74</div>
+          <div class="eq">ŷ = 177.62 + 96.45·x₁ − 45.74·x₂</div>
+          <p><b>(ii) Prediction (2.4 L, 4 cylinders):</b> 177.62 + 96.45(2.4) − 45.74(4) = 177.62 + 231.48 − 182.97 ≈ <b>226.13 g/km</b>.</p>
+          <p><b>(iii) Interpretation of b₁:</b> holding the number of cylinders constant, each additional litre of engine size is associated with an increase of about 96.4 g/km in CO₂ emissions.</p>
+          <p class="note">b₂ is negative, which looks odd: engine size and cylinders are strongly correlated (only two cylinder values in this sample), so individual coefficients are unstable (multicollinearity). Interpret them cautiously.</p>
+          <p class="note">If row 0 is 1.2 L instead: b₀ ≈ 144.15, b₁ ≈ 42.04, b₂ ≈ −7.82 and the row-9 prediction ≈ 213.76.</p>
+
+          <h4>(c) Short notes</h4>
+          <p><b>Sigmoid activation:</b></p>
+          <div class="eq">σ(z) = 1 / (1 + e^(−z)),  range (0, 1),  σ′(z) = σ(z)(1 − σ(z))</div>
+          <p>S-shaped, smooth and differentiable; squashes any real input into (0, 1), so the output reads as a probability. Used in logistic regression and as the output unit for binary classification. Drawbacks: saturates for large |z| (vanishing gradients), outputs not zero-centred, so hidden layers now prefer ReLU.</p>
+          <p><b>Random Forest:</b> an ensemble of many decision trees. Each tree is trained on a bootstrap sample (bagging) and, at each split, considers only a random subset of features (about √p for classification). Prediction: majority vote (classification) or average (regression). It lowers variance and overfitting compared with one tree, gives out-of-bag error estimates and feature importance, and handles non-linearity and mixed data. Cons: less interpretable, slower and larger than a single tree.</p>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q3</span> Trees, KNN and a Python program <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) What is the significance of Gini impurity and entropy in decision trees? (5) (b) With an example, explain K-Nearest Neighbours. How do you select the correct K? (5) (c) Write a Python program that accepts a list of integers and: finds the largest and smallest; computes sum and average; counts even and odd numbers; creates a list of prime numbers from the input. (5)</p>
+        <div class="ans">
+          <h4>(a) Gini impurity and entropy</h4>
+          <p>Both measure how mixed the classes are in a node (impurity). A decision tree picks, at each node, the feature/threshold whose split reduces impurity the most, so these measures decide where the tree splits.</p>
+          <div class="eq">Entropy H = − Σ pᵢ log₂ pᵢ        Gini = 1 − Σ pᵢ²<br>Information gain = H(parent) − Σ (nₖ/n)·H(child ₖ)</div>
+          <ul>
+            <li>Pure node (one class): entropy = 0, Gini = 0. Most mixed two-class node (50/50): entropy = 1, Gini = 0.5.</li>
+            <li>Example: 5 “yes” and 5 “no” gives H = 1 and Gini = 0.5; a split into (5 yes, 0 no) and (0 yes, 5 no) gives impurity 0, which is the best possible gain.</li>
+            <li>Gini is cheaper (no logarithm) and is the CART default; entropy/information gain is used in ID3 and C4.5. They usually give very similar trees.</li>
+          </ul>
+          <h4>(b) K-Nearest Neighbours</h4>
+          <p>A lazy, distance-based method: to classify a new point, find the K training points closest to it (usually Euclidean distance) and take the majority class (or the mean for regression). Nothing is learned in advance.</p>
+          <p><b>Example:</b> training points: A(1,1) Red, B(2,1) Red, C(4,4) Blue, D(5,4) Blue, E(4,5) Blue. Query Q(3,2), K = 3. Distances: B = 1.00, A = 2.24, C = 2.24, D = 2.83, E = 3.16. Three nearest: B (Red), A (Red), C (Blue), a 2–1 vote, so Q is <b>Red</b>.</p>
+          <p><b>Choosing K:</b></p>
+          <ul>
+            <li>Small K (e.g. 1): low bias but high variance; sensitive to noise, overfits.</li>
+            <li>Large K: smooth boundary, high bias; underfits, majority class dominates.</li>
+            <li>Pick the K with the lowest error using <b>cross-validation</b> (plot error vs K and choose the minimum / elbow); rule of thumb K ≈ √n.</li>
+            <li>Use an odd K for two classes to avoid ties; scale features first; optionally weight neighbours by 1/distance.</li>
+          </ul>
+          <h4>(c) Python program</h4>
+<pre><code>nums = list(map(int, input("Enter integers separated by spaces: ").split()))
+
+def is_prime(n):
+    if n &lt; 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+print("Largest :", max(nums))
+print("Smallest:", min(nums))
+
+total = sum(nums)
+print("Sum     :", total)
+print("Average :", total / len(nums))
+
+even = sum(1 for n in nums if n % 2 == 0)
+odd = len(nums) - even
+print("Even count:", even, "| Odd count:", odd)
+
+primes = [n for n in nums if is_prime(n)]
+print("Prime numbers:", primes)</code></pre>
+          <p class="note">Sample: input <code>3 8 11 4 7</code> gives largest 11, smallest 3, sum 33, average 6.6, even 2, odd 3, primes [3, 11, 7].</p>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q4</span> Matrix multiplication, card probability, Bayes <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) Write a Python program to multiply two randomly generated 1000×1000 matrices (integers 1 to 100) using nested loops, measure the execution time and display the first 5×5 elements of C. (5) (b) Two cards are drawn from a 52-card deck: (1) probability they form a pair (same denomination)? (2) conditional probability of a pair given they have different suits? (5) (c) A student either knows the answer or guesses; p = P(knows), a guess is right with probability 1/m. Find P(knew | answered correctly). (5)</p>
+        <div class="ans">
+          <h4>(a) Program</h4>
+<pre><code>import random, time
+
+N = 1000   # use N = 100 to test quickly
+A = [[random.randint(1, 100) for _ in range(N)] for _ in range(N)]
+B = [[random.randint(1, 100) for _ in range(N)] for _ in range(N)]
+C = [[0] * N for _ in range(N)]
+
+start = time.time()
+for i in range(N):
+    for j in range(N):
+        s = 0
+        for k in range(N):
+            s += A[i][k] * B[k][j]
+        C[i][j] = s
+elapsed = time.time() - start
+
+print(f"Time taken: {elapsed:.2f} seconds")
+print("First 5x5 elements of C:")
+for row in C[:5]:
+    print(row[:5])</code></pre>
+          <p class="note">Pure Python needs 10⁹ multiply-adds, so N = 1000 takes several minutes (typically 5 to 15). Speed-up: transpose B first (<code>Bt = list(zip(*B))</code>) and use <code>A[i][k]*Bt[j][k]</code>. NumPy’s <code>A @ B</code> does it in well under a second.</p>
+
+          <h4>(b) Two cards</h4>
+          <p><b>(1) P(pair):</b> the first card is anything; the second must match its denomination, and 3 of the remaining 51 cards do.</p>
+          <div class="eq">P(pair) = 3/51 = 1/17 ≈ 0.0588<br>Check: 13 × C(4,2) / C(52,2) = 78 / 1326 = 1/17</div>
+          <p><b>(2) P(pair | different suits):</b> two cards of the same denomination always have different suits, so “pair” is contained in “different suits”.</p>
+          <div class="eq">P(different suits) = 39/51  (the second card must avoid the first card’s suit: 39 of 51)<br>P(pair | diff. suits) = P(pair ∩ diff. suits) / P(diff. suits) = (3/51) / (39/51) = 3/39 = 1/13 ≈ 0.0769</div>
+
+          <h4>(c) Bayes’ theorem</h4>
+          <p>K = knows the answer, C = answers correctly. P(K) = p, P(C | K) = 1, P(C | not K) = 1/m.</p>
+          <div class="eq">P(K | C) = P(C|K)P(K) / [P(C|K)P(K) + P(C|¬K)P(¬K)]<br>      = p / [p + (1−p)/m]  =  m·p / (1 + (m−1)·p)</div>
+          <p>Example: m = 4, p = 0.5 gives (4 × 0.5)/(1 + 3 × 0.5) = 2/2.5 = <b>0.8</b>.</p>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q5</span> Bagging, SVM <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) What is bagging? How do Random Forests select important features? (5) (b) Explain the difference between SVM and logistic regression. (5) (c) What are soft margin and hard margin in SVM? Explain the significance of each. (5)</p>
+        <div class="ans">
+          <h4>(a) Bagging and feature importance</h4>
+          <p><b>Bagging (Bootstrap Aggregating):</b> draw B bootstrap samples (random samples with replacement, same size as the data; each contains about 63.2% unique rows), train one model on each, and combine their outputs by voting (classification) or averaging (regression). Because the models see different data, their errors partly cancel, so <b>variance falls</b> without raising bias much. The rows left out of each sample (about 36.8%) give a free out-of-bag error estimate.</p>
+          <p><b>Feature importance in Random Forest:</b></p>
+          <ul>
+            <li><b>Mean decrease in impurity:</b> for each feature, sum the Gini/entropy reduction of all splits that use it, weighted by the number of samples, averaged over all trees. Larger = more important.</li>
+            <li><b>Permutation importance:</b> shuffle one feature’s values in the out-of-bag data and measure the drop in accuracy; a big drop means an important feature.</li>
+            <li>Random feature subsets at each split (about √p features) decorrelate the trees and give weaker features a chance, making the importance estimates more reliable.</li>
+          </ul>
+          <h4>(b) SVM vs logistic regression</h4>
+          <table>
+            <tr><th></th><th>Logistic regression</th><th>SVM</th></tr>
+            <tr><td>Idea</td><td>Models P(y=1|x) with the sigmoid; maximum likelihood</td><td>Finds the hyperplane with the maximum margin between classes</td></tr>
+            <tr><td>Loss</td><td>Log loss (cross-entropy)</td><td>Hinge loss</td></tr>
+            <tr><td>Points that matter</td><td>All training points influence the fit</td><td>Only support vectors (points on or inside the margin)</td></tr>
+            <tr><td>Output</td><td>Probabilities</td><td>Class / signed distance (probabilities only via extra calibration)</td></tr>
+            <tr><td>Non-linear data</td><td>Needs manual feature engineering</td><td>Kernel trick (RBF, polynomial)</td></tr>
+            <tr><td>Best for</td><td>Interpretability, probabilistic output, large datasets</td><td>High-dimensional, smaller datasets with clear margin</td></tr>
+          </table>
+          <h4>(c) Hard and soft margin</h4>
+          <p><b>Hard margin:</b> requires every training point to be on the correct side with margin at least 1.</p>
+          <div class="eq">minimize ½‖w‖²   subject to  yᵢ(w·xᵢ + b) ≥ 1  for all i</div>
+          <p>Significance: gives the widest margin when data are perfectly linearly separable. Limitations: no solution if classes overlap; very sensitive to outliers and noise.</p>
+          <p><b>Soft margin:</b> allows some points to violate the margin or be misclassified, using slack variables ξᵢ ≥ 0.</p>
+          <div class="eq">minimize ½‖w‖² + C Σ ξᵢ   subject to  yᵢ(w·xᵢ + b) ≥ 1 − ξᵢ</div>
+          <p>Significance: works with noisy, overlapping data and generalizes better. C controls the trade-off: large C gives a narrow margin and few violations (risk of overfitting); small C gives a wide margin and more tolerance (risk of underfitting).</p>
+        </div>
+      </div>
+
+      <div class="q">
+        <h3><span class="no">Q6</span> Events, RSS and MLE <span class="mk">15 marks</span></h3>
+        <p class="qt">(a) Let E, F, G be three events. Find expressions for the events that: 1. only F occurs, 2. both E and F but not G occur, 3. at least one event occurs, 4. at least two events occur, 5. all three occur, 6. none occurs, 7. at most one occurs, 8. at most two occur. (8) (b) What is the Residual Sum of Squares? How is it useful? What is Maximum Likelihood Estimation? (7)</p>
+        <div class="ans">
+          <h4>(a) Event expressions (Eᶜ = complement, EF = E ∩ F)</h4>
+          <table>
+            <tr><th>#</th><th>Event</th><th>Expression</th></tr>
+            <tr><td>1</td><td>Only F occurs</td><td>Eᶜ F Gᶜ</td></tr>
+            <tr><td>2</td><td>E and F but not G</td><td>E F Gᶜ</td></tr>
+            <tr><td>3</td><td>At least one occurs</td><td>E ∪ F ∪ G</td></tr>
+            <tr><td>4</td><td>At least two occur</td><td>EF ∪ EG ∪ FG</td></tr>
+            <tr><td>5</td><td>All three occur</td><td>E F G</td></tr>
+            <tr><td>6</td><td>None occurs</td><td>Eᶜ Fᶜ Gᶜ  (= (E ∪ F ∪ G)ᶜ)</td></tr>
+            <tr><td>7</td><td>At most one occurs</td><td>Eᶜ Fᶜ Gᶜ ∪ E Fᶜ Gᶜ ∪ Eᶜ F Gᶜ ∪ Eᶜ Fᶜ G  (= EᶜFᶜ ∪ EᶜGᶜ ∪ FᶜGᶜ)</td></tr>
+            <tr><td>8</td><td>At most two occur</td><td>(EFG)ᶜ = Eᶜ ∪ Fᶜ ∪ Gᶜ</td></tr>
+          </table>
+          <h4>(b) Residual Sum of Squares (RSS)</h4>
+          <div class="eq">RSS = Σ (yᵢ − ŷᵢ)²     (sum of squared differences between actual and predicted values)</div>
+          <p><b>Use:</b></p>
+          <ul>
+            <li>It is the quantity that ordinary least squares minimizes to find the best-fit coefficients.</li>
+            <li>It measures how well the model fits: smaller RSS means a closer fit.</li>
+            <li>Gives R² = 1 − RSS/TSS (TSS = total sum of squares) and residual standard error RSE = √(RSS/(n − p − 1)).</li>
+            <li>Used to compare models on the same data (with adjustments for model size) and to check residual patterns.</li>
+          </ul>
+          <h4>Maximum Likelihood Estimation (MLE)</h4>
+          <p>A method to estimate parameters: choose θ̂ that makes the observed data most probable.</p>
+          <div class="eq">L(θ) = Π f(xᵢ ; θ),    θ̂ = argmax L(θ) = argmax Σ log f(xᵢ ; θ)</div>
+          <p>Examples: Bernoulli with k successes in n trials gives p̂ = k/n; Normal data gives μ̂ = x̄ and σ̂² = (1/n)Σ(xᵢ − x̄)². Under normally distributed errors, MLE for linear regression gives the same coefficients as least squares (minimizing RSS).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-dsi">
+  <div class="subhead"><h1>Introduction to Data Science</h1><p>Syllabus notes · Units I to III</p></div>
+  <div class="paper on" id="dsi-main">
+    <aside class="toc"></aside>
+    <div class="body">
+      <div class="meta">Read the <mark class="imp">highlighted</mark> parts first. Units follow your syllabus order.</div>
+      <div class="q">
+        <h3><span class="no">U1</span> Data science, data types, decision-making, BI <span class="mk"><span class="star">★</span> important</span></h3>
+        <div class="ans">
+<h4>Data science</h4><p><mark class="imp">Data science = extracting knowledge and insight from data using statistics, programming and domain knowledge.</mark> Lifecycle: define problem → collect data → clean/preprocess → explore (EDA) → model → evaluate → communicate/deploy.</p>
+<h4>Types of data</h4>
+<table><tr><th>Type</th><th>Meaning</th><th>Examples</th></tr>
+<tr><td>Structured</td><td>Fixed schema, rows and columns</td><td>SQL tables, Excel, bank records</td></tr>
+<tr><td>Semi-structured</td><td>Tags/keys but flexible schema</td><td>JSON, XML, HTML, logs</td></tr>
+<tr><td>Unstructured</td><td>No predefined format (about 80% of data)</td><td>Text, images, audio, video</td></tr></table>
+<p><mark class="imp">Exam tip: always give a table of the three types with one example each.</mark></p>
+<h4>Data-driven decision-making (DDDM)</h4><p>Using evidence from data instead of intuition. Steps: set objective → gather data → analyze → decide → measure results. Benefits: accuracy, objectivity, finding trends, cost saving. Challenges: poor data quality, privacy, skills.</p>
+<h4>Business Intelligence (BI)</h4><p><mark class="imp">BI = technologies and processes that turn raw business data into reports, dashboards and insights about past and present performance.</mark> Components: data sources, ETL, data warehouse, OLAP, dashboards/reporting (Power BI, Tableau).</p>
+<table><tr><th></th><th>BI</th><th>Data Science</th></tr><tr><td>Focus</td><td>What happened and why (descriptive)</td><td>What will happen (predictive, prescriptive)</td></tr><tr><td>Data</td><td>Mostly structured</td><td>All types</td></tr><tr><td>Tools</td><td>SQL, Power BI, Tableau</td><td>Python, R, ML</td></tr></table></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">U2</span> Data collection and preprocessing <span class="mk"><span class="star">★</span> important</span></h3>
+        <div class="ans">
+<h4>Data collection</h4><p>Sources: primary (surveys, interviews, experiments, sensors) and secondary (databases, APIs, open datasets, web scraping). <mark class="imp">Good data is accurate, complete, consistent, timely and relevant.</mark></p>
+<h4>Missing values</h4><ul><li>Delete rows/columns (if few missing).</li><li><mark class="imp">Impute: mean (numeric), median (skewed data), mode (categorical).</mark></li><li>Forward/backward fill (time series); KNN or regression imputation.</li></ul>
+<h4>Outliers</h4><p>Detect with box plot (beyond Q1 − 1.5·IQR or Q3 + 1.5·IQR) or z-score |z| &gt; 3. Treat by removing, capping or transforming.</p>
+<h4>Feature selection</h4><p>Keep only useful features to cut overfitting and cost. <mark class="imp">Three types: Filter (correlation, chi-square), Wrapper (forward/backward selection, RFE), Embedded (Lasso, tree importance).</mark></p>
+<h4>Scaling</h4><div class="eq">Min-Max: x′ = (x − min)/(max − min)  → range [0,1]<br>Standardization: z = (x − μ)/σ  → mean 0, SD 1</div><p>Needed for distance-based and gradient-based algorithms (KNN, SVM, neural nets).</p>
+<h4>Encoding categorical data</h4><p>Label encoding (Red=0, Blue=1; suits ordered data) and <mark class="imp">One-hot encoding (one binary column per category; no false order)</mark>.</p>
+<h4>EDA and statistical summary</h4><p>EDA = understanding data before modelling using summary statistics (count, mean, std, min, quartiles, max; <code>df.describe()</code>) and plots: histogram (distribution), box plot (spread, outliers), scatter plot (relationships), heatmap (correlation).</p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">U3</span> Descriptive statistics, probability, inference, regression <span class="mk"><span class="star">★</span> important</span></h3>
+        <div class="ans">
+<h4>Descriptive statistics</h4><table><tr><th>Measure</th><th>Formula / meaning</th></tr>
+<tr><td>Mean</td><td>Σx / n (affected by outliers)</td></tr><tr><td>Median</td><td>Middle value (robust to outliers)</td></tr><tr><td>Mode</td><td>Most frequent value</td></tr>
+<tr><td>Variance</td><td>σ² = Σ(x − μ)²/N (sample: divide by n − 1)</td></tr><tr><td>Std deviation</td><td>σ = √variance</td></tr></table>
+<h4>Probability and distributions</h4><ul><li>P(A) = favourable/total; <mark class="imp">Bayes: P(A|B) = P(B|A)P(A)/P(B)</mark>.</li><li><b>Binomial:</b> n independent yes/no trials, P(X=k) = C(n,k)pᵏ(1−p)ⁿ⁻ᵏ; mean np, variance np(1−p).</li><li><b>Poisson:</b> events in a fixed interval, P(X=k) = e^(−λ)λᵏ/k!; mean = variance = λ.</li><li><mark class="imp">Normal: bell curve, mean μ, SD σ; 68–95–99.7 rule (within 1, 2, 3 SD).</mark></li></ul>
+<h4>Hypothesis testing</h4><ol><li>State H₀ (no effect) and H₁ (effect exists).</li><li>Choose significance level α (usually 0.05).</li><li>Compute test statistic (t-test, z-test, chi-square) and p-value.</li><li><mark class="imp">If p &lt; α reject H₀; otherwise fail to reject H₀.</mark></li></ol><p><mark class="imp">Type I error = rejecting a true H₀ (false positive, probability α). Type II error = accepting a false H₀ (false negative, probability β).</mark></p>
+<h4>Confidence interval</h4><div class="eq">CI = x̄ ± z·(σ/√n)    (z = 1.96 for 95%)</div><p><mark class="imp">A 95% CI means that if the study were repeated many times, about 95% of such intervals would contain the true mean.</mark></p>
+<h4>Correlation and regression</h4><p>Pearson r ranges from −1 to +1 (+1 perfect positive, 0 none, −1 perfect negative); correlation does not mean causation. <mark class="imp">Simple linear regression: ŷ = b₀ + b₁x, b₁ = Sxy/Sxx, b₀ = ȳ − b₁x̄; R² = share of variance explained.</mark></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-ux">
+  <div class="subhead"><h1>UI/UX Design</h1><p>Syllabus notes · Units I to V</p></div>
+  <div class="paper on" id="ux-main">
+    <aside class="toc"></aside>
+    <div class="body">
+      <div class="meta">Includes viva answers. Practical: one mini project (persona, journey map, low-fi sketches, Figma screens, prototype, heuristic evaluation).</div>
+      <div class="q">
+        <h3><span class="no">U1</span> UI/UX basics, design thinking <span class="mk"><span class="star">★</span> important</span></h3>
+        <div class="ans">
+<table><tr><th></th><th>UX (User Experience)</th><th>UI (User Interface)</th></tr><tr><td>Concerns</td><td>Whole experience: research, flow, usefulness, ease</td><td>Look and interaction of screens: colour, buttons, typography</td></tr><tr><td>Question</td><td>“Does it work well for the user?”</td><td>“Does it look and feel right?”</td></tr></table>
+<p><mark class="imp">UX is the skeleton and flow; UI is the skin. Good UI cannot fix bad UX.</mark></p>
+<h4>Design thinking (5 stages)</h4><p><mark class="imp">Empathize → Define → Ideate → Prototype → Test</mark> (iterative, not linear). Empathize = understand users; Define = state the problem; Ideate = generate ideas; Prototype = build quick models; Test = get feedback and refine.</p>
+<h4>Core principles</h4><ul><li>User-centred design, consistency, simplicity, visibility of system status, feedback, accessibility.</li></ul>
+<p><b>Viva:</b> <i>Why is UX important?</i> It increases satisfaction, retention and conversion, and reduces errors and support cost.</p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">U2</span> User research <span class="mk"><span class="star">★</span> important</span></h3>
+        <div class="ans">
+<h4>Methods</h4><ul><li><b>Interviews</b> (one-to-one, deep insight), <b>surveys/questionnaires</b> (many users, quantitative), <b>observation / contextual inquiry</b> (watch real use), <b>focus groups</b>, <b>card sorting</b> (organise navigation), <b>competitor analysis</b>.</li><li><mark class="imp">Qualitative = why (interviews, observation); Quantitative = how many (surveys, analytics).</mark></li></ul>
+<h4>Artefacts from research</h4><ul><li><mark class="imp">Persona: fictional but data-based user profile (name, age, goals, needs, frustrations).</mark></li><li><b>Empathy map:</b> what the user says, thinks, does, feels.</li><li><mark class="imp">User journey map: stages of the user’s path with actions, thoughts, emotions and pain points.</mark></li><li><b>User story:</b> “As a [user], I want [goal] so that [reason].”</li></ul>
+<p><b>Viva:</b> <i>Persona vs user?</i> A persona is an archetype built from research data, not a real person.</p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">U3</span> Wireframing and prototyping <span class="mk"><span class="star">★</span> important</span></h3>
+        <div class="ans">
+<ul><li><b>Information architecture (IA):</b> organising and labelling content; <b>user flow:</b> steps a user takes to finish a task.</li><li><mark class="imp">Wireframe = basic structural layout of a screen without detailed visuals. Low-fidelity = paper/sketch, quick and cheap; High-fidelity = near-final with real colours, fonts, content.</mark></li><li><mark class="imp">Prototype = interactive simulation of the product (clickable), used for testing before development.</mark></li><li>Tools: Figma, Adobe XD, Balsamiq, Sketch.</li></ul>
+<table><tr><th></th><th>Wireframe</th><th>Mockup</th><th>Prototype</th></tr><tr><td>Shows</td><td>Structure</td><td>Visual design</td><td>Interaction</td></tr><tr><td>Interactive?</td><td>No</td><td>No</td><td>Yes</td></tr></table>
+<p><b>Viva:</b> <i>Why low-fi first?</i> Cheap and fast to change; focus on layout and flow, not looks.</p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">U4</span> Visual and interaction design <span class="mk"><span class="star">★</span> important</span></h3>
+        <div class="ans">
+<ul><li><mark class="imp">Visual hierarchy: size, colour, contrast, position and spacing guide the eye to the most important element first.</mark></li><li><b>Colour theory:</b> colour wheel, complementary/analogous schemes, 60-30-10 rule; colour has meaning and must have enough contrast.</li><li><b>Typography:</b> readable typeface, size scale, line height, limit to 2 fonts.</li><li><b>Layout:</b> grid, alignment, white space, proximity.</li><li><mark class="imp">Gestalt principles: proximity, similarity, closure, continuity, figure–ground.</mark></li></ul>
+<h4>Interaction design</h4><ul><li><mark class="imp">Affordance (what an element suggests it can do), signifiers, feedback, consistency, microinteractions.</mark></li><li><mark class="imp">Fitts’s law: time to reach a target depends on its distance and size (make important buttons big and near).</mark></li><li><mark class="imp">Hick’s law: more choices means longer decision time (keep menus short).</mark></li></ul></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">U5</span> Usability testing and accessibility <span class="mk"><span class="star">★</span> important</span></h3>
+        <div class="ans">
+<h4>Usability</h4><p>Usability = effectiveness, efficiency and satisfaction with which users reach goals. <mark class="imp">Five quality components (Nielsen): learnability, efficiency, memorability, errors, satisfaction.</mark></p>
+<h4>Usability testing</h4><p>Observe real users doing tasks on a prototype. Metrics: task success rate, time on task, error count, satisfaction (SUS score). 5 users find about 85% of problems.</p>
+<h4><mark class="imp">Nielsen’s 10 heuristics</mark></h4><ol><li>Visibility of system status</li><li>Match between system and real world</li><li>User control and freedom</li><li>Consistency and standards</li><li>Error prevention</li><li>Recognition rather than recall</li><li>Flexibility and efficiency of use</li><li>Aesthetic and minimalist design</li><li>Help users recognise, diagnose and recover from errors</li><li>Help and documentation</li></ol>
+<p><b>Heuristic evaluation:</b> experts inspect the interface against these heuristics and list problems with severity and fixes (practical needs at least 3 problems + fixes).</p>
+<h4>Accessibility</h4><p><mark class="imp">WCAG principles = POUR: Perceivable, Operable, Understandable, Robust.</mark> Practices: alt text for images, text contrast ratio at least 4.5:1, keyboard navigation, captions, resizable text, labels for forms, not relying on colour alone.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- shared answer: UCS vs A* -->
+<template id="t-ucs">
+  <table>
+    <tr><th></th><th>Uniform Cost Search (UCS)</th><th>A*</th></tr>
+    <tr><td>Evaluation</td><td>Expands the node with lowest path cost g(n); uninformed</td><td>Expands the lowest f(n) = g(n) + h(n); informed by heuristic h</td></tr>
+    <tr><td>Completeness</td><td>Complete if every step cost ≥ ε &gt; 0 and branching factor is finite</td><td>Complete under the same conditions</td></tr>
+    <tr><td>Optimality</td><td>Optimal (finds the cheapest path) when step costs are non-negative</td><td>Optimal if h is <b>admissible</b> (never overestimates the true cost); with graph search, h must also be <b>consistent</b></td></tr>
+    <tr><td>Time</td><td>O(b^(1 + ⌊C*/ε⌋)); explores in all directions around the start, many nodes with cost below C*</td><td>Much fewer nodes with a good heuristic; exponential in the worst case. A* is optimally efficient for a given heuristic</td></tr>
+    <tr><td>Space</td><td>Same exponential order, keeps all frontier nodes</td><td>Also exponential, and memory is its main practical limit (IDA* reduces it)</td></tr>
+    <tr><td>Relationship</td><td colspan="2">A* with h(n) = 0 is exactly UCS; a more accurate (but admissible) h makes A* faster.</td></tr>
+  </table>
+  <p><b>Summary:</b> both are complete and optimal under the conditions above; A* is usually far more efficient because the heuristic directs the search towards the goal, while UCS needs no domain knowledge.</p>
+</template>
+
+<script>
+(function(){
+  // include shared templates
+  document.querySelectorAll('[data-inc]').forEach(function(el){
+    var t=document.getElementById(el.dataset.inc);
+    if(t) el.appendChild(t.content.cloneNode(true));
+  });
+
+  // copy buttons on code blocks
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b=document.createElement('button');
+    b.className='cp';b.type='button';b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var txt=pre.querySelector('code')?pre.querySelector('code').innerText:pre.innerText;
+      var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)};
+      if(navigator.clipboard){navigator.clipboard.writeText(txt).then(done,done)}else{done()}
+    });
+    pre.appendChild(b);
+  });
+
+  // build question index for every paper
+  document.querySelectorAll('.paper').forEach(function(p){
+    var toc=p.querySelector('.toc'); if(!toc) return;
+    toc.innerHTML='<strong>Questions</strong>';
+    p.querySelectorAll('.q').forEach(function(q){
+      var no=q.querySelector('.no').textContent;
+      var title=q.querySelector('h3').childNodes[1].textContent.trim();
+      var a=document.createElement('a');
+      a.textContent=no+'  '+title;
+      a.addEventListener('click',function(){q.scrollIntoView({behavior:'smooth',block:'start'})});
+      toc.appendChild(a);
+    });
+  });
+
+  // paper tabs (inside one subject only)
+  document.querySelectorAll('[data-tabs]').forEach(function(bar){
+    var page=bar.closest('.page');
+    bar.querySelectorAll('button').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        bar.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===btn)});
+        page.querySelectorAll('.paper').forEach(function(p){p.classList.toggle('on',p.id===btn.dataset.p)});
+        window.scrollTo({top:0});
+      });
+    });
+  });
+
+  // routing: one subject page visible at a time
+  var names={home:'MSc Informatics · Sem I · 2025',ai:'Artificial Intelligence (ITC101)',ds:'Data Science & Big Data Analytics (ITC103)',dsi:'Introduction to Data Science',ux:'UI/UX Design'};
+  function route(){
+    var r=(location.hash||'').replace('#','');
+    if(!names[r]) r='home';
+    document.body.dataset.s=r;
+    document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('on',p.id==='page-'+r)});
+    document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('on',a.dataset.nav===r)});
+    document.getElementById('crumb').textContent=names[r];
+    document.title=(r==='home'?'':names[r]+' – ')+'PYQ Solutions';
+    window.scrollTo({top:0});
+  }
+  window.addEventListener('hashchange',route);
+  route();
+})();
+</script>
+</body>
+</html>
