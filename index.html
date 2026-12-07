@@ -16,6 +16,7 @@
 }
 body[data-s="ai"]{--accent:#5566ff}
 body[data-s="ds"]{--accent:#12a08b}
+body[data-s="os"]{--accent:#d9730d}
 body[data-s="dsi"]{--accent:#8a5cf6}
 body[data-s="ux"]{--accent:#e0457b}
 mark.imp{background:color-mix(in srgb,#ffc400 50%,transparent);color:inherit;padding:0 3px;border-radius:3px}
@@ -94,6 +95,7 @@ svg.diagram path{fill:none;stroke:currentColor;stroke-width:1.8}
   <nav>
     <a href="#ai" data-nav="ai">AI</a>
     <a href="#ds" data-nav="ds">DS &amp; BDA</a>
+    <a href="#os" data-nav="os">OS</a>
     <a href="#dsi" data-nav="dsi">Intro to DS</a>
     <a href="#ux" data-nav="ux">UI/UX</a>
   </nav>
@@ -115,6 +117,11 @@ svg.diagram path{fill:none;stroke:currentColor;stroke-width:1.8}
       <span class="code">ITC103</span>
       <h2>Data Science &amp; Big Data Analytics</h2>
       <ul><li>End-Sem (75 marks)</li></ul>
+    </a>
+    <a class="card" href="#os" style="--c:#d9730d">
+      <span class="code">ITC102</span>
+      <h2>Operating Systems</h2>
+      <ul><li>Internal Assessment 1 (30 marks)</li><li>End-Sem (75 marks)</li></ul>
     </a>
     <a class="card" href="#dsi" style="--c:#8a5cf6">
       <span class="code">Syllabus notes</span>
@@ -811,6 +818,209 @@ for row in C[:5]:
   </div>
 </section>
 
+<section class="page" id="page-os">
+  <div class="subhead"><h1>Operating Systems</h1><p>ITC102 · M.Sc. (Informatics) Sem I · 2025</p></div>
+  <div class="tabs" data-tabs>
+    <button class="on" data-p="os-ia">Internal Assessment 1 · 30 marks</button>
+    <button data-p="os-end">End-Sem · 75 marks</button>
+  </div>
+  <div class="paper on" id="os-ia"><aside class="toc"></aside><div class="body">
+      <div class="meta">Time 1 hour · Max marks 30. Question text was reconstructed from a noisy scan; check against your paper.</div>
+      <div class="q">
+        <h3><span class="no">Q1</span> System calls; real-time vs distributed vs embedded OS <span class="mk"></span></h3>
+        <p class="qt">(a) Describe how system calls act as the interface between user space and kernel space. Illustrate with an example of how a file is read using system calls in C. (b) Differentiate real-time, distributed and embedded operating systems in terms of timing constraints, scheduling and fault tolerance.</p>
+        <div class="ans">
+<h4>(a) System calls</h4><p><mark class="imp">A system call is the controlled entry point through which a user program asks the kernel for a privileged service (file, process, memory, device, network).</mark> User code cannot touch hardware or kernel memory directly (dual-mode protection), so it traps into the kernel.</p>
+<ol><li>Program calls a library wrapper (e.g. <code>read()</code>).</li><li>Wrapper puts the system-call number and arguments in registers and executes a trap (<code>syscall</code>/<code>int 0x80</code>).</li><li>CPU switches to kernel mode and jumps through the system-call table.</li><li>Kernel does the work, puts the result in a register, returns to user mode.</li></ol>
+<pre><code>#include &lt;fcntl.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    char buf[100];
+    int fd = open("data.txt", O_RDONLY);          // system call 1: open
+    if (fd &lt; 0) { perror("open"); return 1; }
+    ssize_t n = read(fd, buf, sizeof(buf) - 1);   // system call 2: read
+    if (n &gt; 0) write(1, buf, n);                  // system call 3: write to stdout (fd 1)
+    close(fd);                                    // system call 4: close
+    return 0;
+}</code></pre>
+<h4>(b) Comparison</h4>
+<table><tr><th></th><th>Real-time OS</th><th>Distributed OS</th><th>Embedded OS</th></tr>
+<tr><td>Timing constraints</td><td><mark class="imp">Strict deadlines: hard (miss = failure) or soft</mark></td><td>Network delay; no global clock (logical clocks)</td><td>Often real-time, but small and dedicated</td></tr>
+<tr><td>Scheduling</td><td>Priority-based preemptive (Rate Monotonic, EDF), predictable low latency</td><td>Load balancing, process migration across nodes</td><td>Simple priority or cooperative, tiny footprint</td></tr>
+<tr><td>Fault tolerance</td><td>Very high for hard RT (redundancy, fail-safe)</td><td><mark class="imp">High: replication, a node failure does not stop the system</mark></td><td>Watchdog timers, auto reset; no admin present</td></tr>
+<tr><td>Examples</td><td>VxWorks, FreeRTOS</td><td>Amoeba, cluster OS</td><td>Embedded Linux, FreeRTOS in a washing machine</td></tr></table></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q2</span> Multiprogramming vs multiprocessing; multilevel queue <span class="mk"></span></h3>
+        <p class="qt">(a) Difference between multiprogramming and multiprocessing. (b) A system runs both CPU-bound and I/O-bound processes. Discuss how a multilevel queue scheduler can improve performance.</p>
+        <div class="ans">
+<table><tr><th></th><th>Multiprogramming</th><th>Multiprocessing</th></tr>
+<tr><td>CPUs</td><td>One CPU</td><td>Two or more CPUs/cores</td></tr>
+<tr><td>Idea</td><td><mark class="imp">Several jobs in memory; CPU switches to another when one waits for I/O</mark></td><td><mark class="imp">Jobs actually run at the same time on different CPUs (true parallelism)</mark></td></tr>
+<tr><td>Goal</td><td>Maximize CPU utilization</td><td>Higher throughput, reliability</td></tr></table>
+<h4>(b) Multilevel queue</h4><p>The ready queue is split into separate queues, each with its own algorithm, and each process is permanently assigned to one queue.</p>
+<ul><li><b>Queue 1 (interactive / I/O-bound):</b> highest priority, Round Robin with small quantum. They use the CPU briefly then block for I/O, so devices stay busy and response time is low.</li><li><b>Queue 2 (CPU-bound / batch):</b> lower priority, FCFS or RR with large quantum, fewer context switches.</li><li>Between queues: fixed priority, or time-slice (e.g. 80% / 20%).</li></ul>
+<p><mark class="imp">Result: better response time for I/O-bound jobs, high CPU and device utilization, less context-switch overhead for CPU-bound jobs.</mark> Drawbacks: starvation of low queues and inflexibility, which the multilevel <i>feedback</i> queue fixes by moving processes between queues (with aging).</p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q3</span> FCFS, SJF (non-preemptive), Round Robin <span class="mk"></span></h3>
+        <p class="qt">Processes: P1 burst 8 / arrival 0, P2 4 / 1, P3 9 / 2, P4 5 / 3 (arrival times read from a noisy scan as 0, 1, 2, 3 ms). Calculate average waiting time and average turnaround time using FCFS, non-preemptive SJF and Round Robin (quantum 3 ms).</p>
+        <div class="ans">
+<p>TAT = completion − arrival; WT = TAT − burst.</p>
+<h4>FCFS</h4><p>Gantt: P1 (0–8) | P2 (8–12) | P3 (12–21) | P4 (21–26)</p>
+<table><tr><th>P</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>8</td><td>8</td><td>0</td></tr><tr><td>P2</td><td>12</td><td>11</td><td>7</td></tr><tr><td>P3</td><td>21</td><td>19</td><td>10</td></tr><tr><td>P4</td><td>26</td><td>23</td><td>18</td></tr></table>
+<div class="ok">FCFS: avg TAT = 61/4 = 15.25 ms, avg WT = 35/4 = 8.75 ms</div>
+<h4>SJF (non-preemptive)</h4><p>At t = 8 the waiting jobs are P2 (4), P3 (9), P4 (5), so shortest first. Gantt: P1 (0–8) | P2 (8–12) | P4 (12–17) | P3 (17–26)</p>
+<table><tr><th>P</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>8</td><td>8</td><td>0</td></tr><tr><td>P2</td><td>12</td><td>11</td><td>7</td></tr><tr><td>P3</td><td>26</td><td>24</td><td>15</td></tr><tr><td>P4</td><td>17</td><td>14</td><td>9</td></tr></table>
+<div class="ok">SJF: avg TAT = 57/4 = 14.25 ms, avg WT = 31/4 = 7.75 ms</div>
+<h4>Round Robin, q = 3</h4><p>Gantt: P1 (0–3) | P2 (3–6) | P3 (6–9) | P4 (9–12) | P1 (12–15) | P2 (15–16) | P3 (16–19) | P4 (19–21) | P1 (21–23) | P3 (23–26)</p>
+<table><tr><th>P</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>23</td><td>23</td><td>15</td></tr><tr><td>P2</td><td>16</td><td>15</td><td>11</td></tr><tr><td>P3</td><td>26</td><td>24</td><td>15</td></tr><tr><td>P4</td><td>21</td><td>18</td><td>13</td></tr></table>
+<div class="ok">RR: avg TAT = 80/4 = 20 ms, avg WT = 54/4 = 13.5 ms</div>
+<p><mark class="imp">SJF gives the lowest average waiting time; RR gives the worst averages here but the best response time.</mark></p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q4</span> Shared memory vs message passing; Peterson’s solution <span class="mk"></span></h3>
+        <p class="qt">Differentiate shared memory and message passing IPC. Describe Peterson’s solution to the critical-section problem.</p>
+        <div class="ans">
+<table><tr><th></th><th>Shared memory</th><th>Message passing</th></tr>
+<tr><td>Mechanism</td><td>Processes share a memory region and read/write it</td><td>Processes exchange messages via send() / receive()</td></tr>
+<tr><td>Kernel role</td><td>Only to set up the region; then no kernel calls</td><td>Kernel involved in every message</td></tr>
+<tr><td>Speed</td><td><mark class="imp">Faster (memory speed)</mark></td><td>Slower (system calls, copying)</td></tr>
+<tr><td>Synchronization</td><td>Programmer must handle it</td><td>Built into send/receive</td></tr>
+<tr><td>Best for</td><td>Large data, same machine</td><td>Small data, distributed systems</td></tr></table>
+<h4>Peterson’s solution (two processes P<sub>i</sub>, P<sub>j</sub>)</h4><p>Shared: <code>boolean flag[2]; int turn;</code></p>
+<pre><code>do {
+    flag[i] = true;            // I want to enter
+    turn = j;                  // but you go first if you also want
+    while (flag[j] &amp;&amp; turn == j);   // busy wait
+        /* CRITICAL SECTION */
+    flag[i] = false;           // exit
+        /* REMAINDER SECTION */
+} while (true);</code></pre>
+<p><mark class="imp">It satisfies all three requirements: Mutual exclusion (both in the critical section would need turn == i and turn == j together, impossible); Progress; Bounded waiting (a process waits at most one turn).</mark> Limits: only two processes, busy waiting, and may fail on modern CPUs that reorder instructions without memory barriers.</p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q5</span> Dining Philosophers: design and deadlock <span class="mk"></span></h3>
+        <p class="qt">Design a solution to the Dining Philosophers problem and discuss how it can lead to deadlock.</p>
+        <div class="ans">
+<p>Five philosophers sit at a round table with five chopsticks (one between each pair). To eat, a philosopher needs both neighbouring chopsticks.</p>
+<h4>Naive solution and its deadlock</h4>
+<pre><code>semaphore chopstick[5] = {1,1,1,1,1};
+philosopher(i):
+    wait(chopstick[i]);            // left
+    wait(chopstick[(i+1) % 5]);    // right
+    eat();
+    signal(chopstick[i]); signal(chopstick[(i+1) % 5]);</code></pre>
+<p><mark class="imp">If all five pick up their left chopstick at the same moment, each waits forever for the right one: deadlock (hold and wait + circular wait).</mark> Starvation is also possible.</p>
+<h4>Deadlock-free design (at most 4 at the table)</h4>
+<pre><code>semaphore room = 4;
+philosopher(i):
+    wait(room);
+    wait(chopstick[i]); wait(chopstick[(i+1) % 5]);
+    eat();
+    signal(chopstick[i]); signal(chopstick[(i+1) % 5]);
+    signal(room);</code></pre>
+<p>With at most 4 seated, at least one philosopher can always get both chopsticks, so circular wait cannot form. Other fixes: pick both chopsticks only if both are free (inside a critical section/monitor); asymmetric order (odd picks left first, even picks right first); number the chopsticks and always take the lower number first.</p></div>
+      </div>
+  </div></div>
+  <div class="paper" id="os-end"><aside class="toc"></aside><div class="body">
+      <div class="meta">Time 3 hours · Max marks 75 · Attempt any 5 questions, all equal marks (15). Grouping and numbering reconstructed from the scan. <mark class="imp">Highlighted</mark> = key points to write.</div>
+      <div class="q">
+        <h3><span class="no">Q1</span> Interrupts, dual mode, open-source OS <span class="mk"></span></h3>
+        <p class="qt">(a) Hardware vs software interrupts, with one situation for each. (b) A malicious program tries to modify kernel instructions: explain how dual-mode operation prevents this. (c) A company chooses Linux over a proprietary OS for its server farm: which open-source characteristics drive this? (5 marks each)</p>
+        <div class="ans">
+<h4>(a) Interrupts</h4><p>An interrupt makes the CPU stop, save its state, run an interrupt service routine (found through the interrupt vector), then resume. It avoids wasteful polling and keeps the system responsive.</p>
+<table><tr><th></th><th>Hardware interrupt</th><th>Software interrupt (trap)</th></tr><tr><td>Source</td><td>External device signals the CPU</td><td>Instruction or error in the running program</td></tr><tr><td>Timing</td><td><mark class="imp">Asynchronous (any time)</mark></td><td><mark class="imp">Synchronous (caused by the instruction)</mark></td></tr><tr><td>Use</td><td>Keyboard press, disk I/O completion, timer tick for time slicing</td><td>System call (read a file), divide by zero, page fault</td></tr></table>
+<h4>(b) Dual-mode operation</h4><p>A mode bit separates <b>user mode</b> and <b>kernel mode</b>. <mark class="imp">Privileged instructions (I/O, changing page tables, disabling interrupts, switching mode) run only in kernel mode.</mark></p>
+<ul><li>Executing a privileged instruction in user mode causes a trap and the OS terminates the program.</li><li>Memory protection (base/limit registers or MMU) stops user code from writing to kernel memory.</li><li>The CPU enters kernel mode only through system calls or interrupts at fixed OS entry points, and a timer guarantees control returns to the OS.</li></ul>
+<p>So the malicious program can neither write kernel memory nor execute the instructions needed to take control.</p>
+<h4>(c) Why Linux</h4><ul><li><mark class="imp">Free of license cost and open source: full code access to customize and audit.</mark></li><li>Security: many reviewers, fast patches, no vendor lock-in.</li><li>Stability and performance on servers; runs for months without reboot.</li><li>Modular, lightweight, scalable; strong support for containers, cloud and automation.</li><li>Large community and wide hardware support.</li></ul></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q2</span> System calls; Access Denied; caching and locality <span class="mk"></span></h3>
+        <p class="qt">(a) What are system calls? Illustrate their need with two real examples. (b) A user gets “Access Denied” on a restricted directory: (i) which protection principles apply? (ii) which shell command lets an administrator grant access? (c) Explain the principle of locality of reference and how it makes caching effective.</p>
+        <div class="ans">
+<h4>(a) System calls</h4><p>System calls are the OS interface through which user programs request kernel services. They are needed because user programs run in user mode and cannot directly access hardware or kernel data. Types: process control, file management, device management, information, communication.</p>
+<ul><li><code>fork()</code> / <code>exec()</code>: the shell creates and runs a new process for every command.</li><li><code>open()</code> / <code>read()</code> / <code>write()</code>: a text editor reading and saving a file; only the kernel may talk to the disk.</li></ul>
+<h4>(b) Access Denied</h4>
+<p>(i) <mark class="imp">Protection principles: authentication (who are you), authorization / access control (permissions rwx for owner, group, others, or ACLs), least privilege (only the rights needed), need-to-know, complete mediation (every access is checked by the OS).</mark></p>
+<p>(ii) <mark class="imp">chmod changes access rights</mark>; rights are r = 4, w = 2, x = 1. For a directory, r lets you list, x lets you enter it.</p>
+<pre><code>chmod 750 /data/restricted        # owner rwx, group r-x, others none
+chmod g+rx /data/restricted       # add read+execute for the group
+sudo setfacl -m u:alice:rx /data/restricted   # grant just one user (ACL)</code></pre>
+<h4>(c) Locality of reference and caching</h4><ul><li><mark class="imp">Temporal locality: a recently used item is likely to be used again soon (loop variables, instructions).</mark></li><li><mark class="imp">Spatial locality: items near a recently used address are likely to be used soon (arrays, sequential code).</mark></li></ul>
+<p>A cache keeps recently used items and fetches whole blocks, so most later accesses are fast hits. Effective access time = h·t<sub>cache</sub> + (1 − h)·t<sub>memory</sub>. Example: h = 0.9, cache 10 ns, memory 100 ns gives 0.9×10 + 0.1×100 = 19 ns instead of 100 ns. Used in CPU caches, disk buffer cache, TLB, browsers, DNS.</p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q3</span> PCB; preemptive vs non-preemptive scheduling <span class="mk"></span></h3>
+        <p class="qt">(a) Define PCB and explain the key information stored in it. (b) Define preemptive and non-preemptive scheduling and discuss advantages and disadvantages, including how a running process is handled.</p>
+        <div class="ans">
+<h4>(a) Process Control Block</h4><p><mark class="imp">The PCB is a per-process kernel data structure holding everything the OS needs to manage the process and to resume it after a context switch.</mark></p>
+<ul><li>Process ID (and parent ID) and process state (new, ready, running, waiting, terminated)</li><li>Program counter and CPU registers (saved on context switch)</li><li>CPU-scheduling info: priority, queue pointers</li><li>Memory-management info: base/limit or page tables</li><li>Accounting info: CPU time used, time limits</li><li>I/O status: open files, allocated devices</li></ul>
+<h4>(b) Scheduling types</h4>
+<table><tr><th></th><th>Non-preemptive</th><th>Preemptive</th></tr>
+<tr><td>Running process</td><td>Keeps the CPU until it finishes or blocks for I/O</td><td><mark class="imp">OS can take the CPU away (time quantum ends or higher-priority process arrives); state saved in its PCB</mark></td></tr>
+<tr><td>Advantages</td><td>Simple, low overhead, few context switches, no race on kernel data</td><td>Better response time, fairness, no process can hog the CPU</td></tr>
+<tr><td>Disadvantages</td><td>Long job delays others (convoy effect), poor response, starvation of short jobs</td><td>Context-switch overhead; needs care with shared data; possible starvation of low priority</td></tr>
+<tr><td>Examples</td><td>FCFS, SJF (non-preemptive), priority (non-preemptive)</td><td>Round Robin, SRTF, preemptive priority</td></tr></table></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q4</span> Synchronization, race condition, critical section, Dining Philosophers <span class="mk"></span></h3>
+        <p class="qt">Discuss the need for process synchronization. Why do race conditions occur? What role does the critical section play? Explain the Dining Philosophers problem and how it illustrates synchronization issues.</p>
+        <div class="ans">
+<p><b>Need:</b> cooperating processes share data (variables, files, buffers). Without coordination, concurrent access can leave data inconsistent.</p>
+<p><b>Race condition:</b> <mark class="imp">the result depends on the order in which concurrent processes access shared data.</mark> Example: <code>counter++</code> is load, add, store. Two processes both load 5, both store 6, so the answer is 6 instead of 7.</p>
+<p><b>Critical section:</b> the code segment that accesses shared data. If only one process at a time may be inside it, races cannot occur. Structure: entry section, critical section, exit section, remainder. <mark class="imp">A solution must give mutual exclusion, progress and bounded waiting.</mark> Tools: mutex locks, semaphores, monitors, Peterson’s algorithm.</p>
+<p><b>Dining Philosophers:</b> 5 philosophers, 5 chopsticks, each needs two to eat. It models several processes competing for limited shared resources. If all pick up the left chopstick at once, all wait forever (<b>deadlock</b>); a philosopher whose neighbours keep eating may never eat (<b>starvation</b>). It shows mutual exclusion, deadlock and starvation together. Fixes: allow at most 4 at the table, pick up both chopsticks atomically, or break the circular wait with an asymmetric pick-up order.</p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q5</span> Banker’s algorithm, deadlock recovery, single-process deadlock <span class="mk"></span></h3>
+        <p class="qt">(a) Using Banker’s algorithm, decide whether each given state is safe (give a safe sequence) or unsafe (explain why). (b) Explain any two methods of deadlock recovery. (c) Can a deadlock involve only one single-threaded process?</p>
+        <div class="ans">
+<h4>(a) Banker’s algorithm</h4>
+<p class="note">The Allocation / Max / Available numbers of the two states are not readable in the scan, so below is the method with a worked example. Send me a clear photo of that table and I will put in your exact answer.</p>
+<ol><li>Need = Max − Allocation.</li><li>Work = Available; Finish[i] = false for all.</li><li><mark class="imp">Find a process with Finish = false and Need ≤ Work. Set Work = Work + Allocation[i], Finish[i] = true. Repeat.</mark></li><li>If all Finish = true the state is <b>safe</b> (the order found is the safe sequence); otherwise <b>unsafe</b>.</li></ol>
+<p><b>Example</b> (5 processes, resources A B C D). Allocation: P0 0012, P1 1000, P2 1354, P3 0632, P4 0014. Max: P0 0012, P1 1750, P2 2356, P3 0652, P4 0656.</p>
+<p>Need: P0 0000, P1 0750, P2 1002, P3 0020, P4 0642.</p>
+<p><b>State 1: Available = (1,5,2,0).</b> P0 (need 0000) finishes, Work = 1532; P2 (1002 ≤ 1532) finishes, Work = 2886; P1 (0750) finishes, Work = 3886; P3 finishes, Work = 3,14,11,8; P4 finishes.</p>
+<div class="ok">Safe. Safe sequence: &lt;P0, P2, P1, P3, P4&gt;</div>
+<p><b>State 2: Available = (0,0,0,0).</b> Only P0 can finish (Need 0000), giving Work = 0012. P1 (0750), P2 (1002), P3 (0020), P4 (0642) all exceed Work.</p>
+<div class="ok">Unsafe: no process can proceed after P0, so deadlock can follow.</div>
+<h4>(b) Deadlock recovery (any two)</h4>
+<ul><li><mark class="imp">Process termination: abort all deadlocked processes (sure but costly), or abort one at a time until the cycle breaks. Choose victims by priority, work done, resources held, and how many more they need.</mark></li><li><mark class="imp">Resource preemption: take resources from some processes and give them to others. Needs victim selection, rollback to a safe state or checkpoint, and a limit on repeated victimisation to avoid starvation.</mark></li></ul>
+<h4>(c) Deadlock with one process?</h4>
+<p><mark class="imp">In the standard definition, no: circular wait needs at least two processes, each waiting for a resource held by another, and a single process cannot wait for itself.</mark> A single process can still hang itself (self-deadlock), for example locking a non-recursive mutex twice or requesting more instances of a resource than exist, but that is a blocking bug, not a resource deadlock.</p></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q6</span> Round Robin: quantum 8 and 4 <span class="mk"></span></h3>
+        <p class="qt">Using Round Robin, draw the Gantt chart and compute completion, turnaround, waiting and response time for each process, with average values, for quantum = 8 and quantum = 4. Explain how quantum size affects the averages.</p>
+        <div class="ans">
+<p class="note">Only P1 = 10 ms is legible in the scan, so the table below uses <b>assumed values</b>: P1 = 10, P2 = 5, P3 = 8, P4 = 6, all arriving at 0. The method is the same for your numbers (TAT = CT, WT = CT − burst, RT = first CPU start). Send a photo of the table and I will redo it.</p>
+<h4>Quantum = 8</h4><p>Gantt: P1 (0–8) | P2 (8–13) | P3 (13–21) | P4 (21–27) | P1 (27–29)</p>
+<table><tr><th>P</th><th>CT = TAT</th><th>WT</th><th>RT</th></tr><tr><td>P1</td><td>29</td><td>19</td><td>0</td></tr><tr><td>P2</td><td>13</td><td>8</td><td>8</td></tr><tr><td>P3</td><td>21</td><td>13</td><td>13</td></tr><tr><td>P4</td><td>27</td><td>21</td><td>21</td></tr></table>
+<div class="ok">q = 8: avg TAT = 22.5, avg WT = 15.25, avg RT = 10.5</div>
+<h4>Quantum = 4</h4><p>Gantt: P1 (0–4) | P2 (4–8) | P3 (8–12) | P4 (12–16) | P1 (16–20) | P2 (20–21) | P3 (21–25) | P4 (25–27) | P1 (27–29)</p>
+<table><tr><th>P</th><th>CT = TAT</th><th>WT</th><th>RT</th></tr><tr><td>P1</td><td>29</td><td>19</td><td>0</td></tr><tr><td>P2</td><td>21</td><td>16</td><td>4</td></tr><tr><td>P3</td><td>25</td><td>17</td><td>8</td></tr><tr><td>P4</td><td>27</td><td>21</td><td>12</td></tr></table>
+<div class="ok">q = 4: avg TAT = 25.5, avg WT = 18.25, avg RT = 6.0</div>
+<h4>Effect of quantum size</h4><ul><li><mark class="imp">Smaller quantum: better (lower) average response time, but more context switches, and here higher average TAT and WT.</mark></li><li><mark class="imp">Larger quantum: fewer context switches and lower TAT/WT, but poorer response time; a very large quantum makes RR behave like FCFS.</mark></li><li>A very small quantum wastes CPU on context-switch overhead. Rule of thumb: about 80% of CPU bursts should be shorter than the quantum.</li></ul></div>
+      </div>
+      <div class="q">
+        <h3><span class="no">Q7</span> Dynamic loading; fragmentation; RAID-1 vs RAID-5 <span class="mk"></span></h3>
+        <p class="qt">(a) Explain dynamic loading and how it improves memory utilization in multiprogrammed systems, with an example. (b) Differentiate internal and external fragmentation; which allocation strategies increase external fragmentation and why? (c) A hybrid system has RAID-1 and RAID-5 arrays: which files go on each for best performance and reliability?</p>
+        <div class="ans">
+<h4>(a) Dynamic loading</h4><p><mark class="imp">A routine is not loaded into memory until it is first called. All routines stay on disk in relocatable form; the main program is loaded first, and when it calls a routine the loader checks if it is in memory, loads it if not, and updates the address tables.</mark></p>
+<p>Example: a program has 200 KB main code plus six 50 KB routines (error handlers, import, print…), and a typical run uses only two. Full load needs 500 KB; dynamic loading needs about 300 KB. With 1000 KB of free RAM, 3 such processes fit instead of 2, so the degree of multiprogramming and CPU utilization rise. No special OS support is needed; it is the programmer’s design.</p>
+<h4>(b) Fragmentation</h4>
+<table><tr><th></th><th>Internal</th><th>External</th></tr><tr><td>Meaning</td><td>Wasted space <i>inside</i> an allocated block</td><td>Free space split into small scattered holes; total is enough but not contiguous</td></tr><tr><td>Cause</td><td>Fixed-size partitions, paging (last page)</td><td>Variable-size contiguous allocation, segmentation</td></tr><tr><td>Fix</td><td>Smaller or variable-size blocks</td><td>Compaction, paging</td></tr></table>
+<p><mark class="imp">Contiguous variable-partition strategies increase external fragmentation: First fit leaves many small holes at the start of memory; Best fit leaves tiny leftover holes that are too small to use; Worst fit breaks up the largest holes so big requests later fail.</mark> (50-percent rule: about one third of memory can be lost.)</p>
+<h4>(c) Hybrid RAID</h4>
+<table><tr><th></th><th>RAID-1 (mirroring)</th><th>RAID-5 (striping + parity)</th></tr><tr><td>Strengths</td><td>Fast writes, fastest recovery, tolerates a disk failure</td><td>Fast reads, efficient capacity (n−1)/n, tolerates one disk failure</td></tr><tr><td>Weakness</td><td>50% capacity cost</td><td>Write penalty (parity update), slow rebuild</td></tr><tr><td>Place here</td><td><mark class="imp">OS and boot files, databases and transaction logs, journals, metadata, swap, frequently updated critical files</mark></td><td><mark class="imp">Read-mostly or large sequential data: media, archives, backups, web content, file-server data</mark></td></tr></table></div>
+      </div>
+  </div></div>
+</section>
+
 </main>
 
 <!-- shared answer: UCS vs A* -->
@@ -874,7 +1084,7 @@ for row in C[:5]:
   });
 
   // routing: one subject page visible at a time
-  var names={home:'MSc Informatics · Sem I · 2025',ai:'Artificial Intelligence (ITC101)',ds:'Data Science & Big Data Analytics (ITC103)',dsi:'Introduction to Data Science',ux:'UI/UX Design'};
+  var names={home:'MSc Informatics · Sem I · 2025',ai:'Artificial Intelligence (ITC101)',ds:'Data Science & Big Data Analytics (ITC103)',os:'Operating Systems (ITC102)',dsi:'Introduction to Data Science',ux:'UI/UX Design'};
   function route(){
     var r=(location.hash||'').replace('#','');
     if(!names[r]) r='home';
